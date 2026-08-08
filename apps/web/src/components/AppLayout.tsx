@@ -1,0 +1,247 @@
+import React, { useState } from 'react';
+import { Outlet, useNavigate, useLocation, Link } from 'react-router-dom';
+import { Sidebar } from 'primereact/sidebar';
+import { Button } from 'primereact/button';
+import { Avatar } from 'primereact/avatar';
+import { Menu } from 'primereact/menu';
+import { Badge } from 'primereact/badge';
+import { Ripple } from 'primereact/ripple';
+import { useAuth } from '../context/AuthContext';
+import '../styles/AppLayout.css';
+
+interface NavItem {
+  label: string;
+  icon: string;
+  path: string;
+  badge?: number;
+  adminOnly?: boolean;
+  separator?: boolean;
+}
+
+const navItems: NavItem[] = [
+  { label: 'Dashboard', icon: 'pi pi-home', path: '/dashboard' },
+  { label: 'Practice Quiz', icon: 'pi pi-pencil', path: '/quiz' },
+  { label: 'My Progress', icon: 'pi pi-chart-line', path: '/progress' },
+  { label: 'Leaderboard', icon: 'pi pi-star', path: '/leaderboard' },
+  { label: 'Subscription', icon: 'pi pi-credit-card', path: '/subscription' },
+  // Admin-only
+  { label: 'Bulk Upload', icon: 'pi pi-upload', path: '/admin/bulk-upload', adminOnly: true },
+  { label: 'Question Bank', icon: 'pi pi-database', path: '/admin/questions', adminOnly: true },
+  { label: 'View Results', icon: 'pi pi-chart-bar', path: '/admin/results', adminOnly: true },
+  { label: 'Manage Users', icon: 'pi pi-users', path: '/admin/users', adminOnly: true },
+];
+
+const AppLayout: React.FC = () => {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [sidebarVisible, setSidebarVisible] = useState(false);
+  const menuRef = React.useRef<Menu>(null);
+
+  const isAdmin = user?.role === 'Admin';
+
+  const filteredNavItems = navItems.filter((item) => !item.adminOnly || isAdmin);
+
+  const userMenuItems = [
+    {
+      label: 'My Profile',
+      icon: 'pi pi-user',
+      command: () => navigate('/profile'),
+    },
+    {
+      label: 'Settings',
+      icon: 'pi pi-cog',
+      command: () => navigate('/settings'),
+    },
+    { separator: true },
+    {
+      label: 'Sign Out',
+      icon: 'pi pi-sign-out',
+      command: () => {
+        logout();
+        navigate('/login');
+      },
+    },
+  ];
+
+  const NavLinks: React.FC = () => {
+    const userItems = filteredNavItems.filter((item) => !item.adminOnly);
+    const adminItems = filteredNavItems.filter((item) => item.adminOnly);
+
+    return (
+      <nav className="nav-links">
+        <ul>
+          {userItems.map((item) => (
+            <li key={item.path}>
+              <Link
+                to={item.path}
+                className={`nav-link p-ripple ${location.pathname === item.path ? 'active' : ''}`}
+                onClick={() => setSidebarVisible(false)}
+              >
+                <i className={item.icon} />
+                <span>{item.label}</span>
+                {item.badge !== undefined && (
+                  <Badge value={item.badge} severity="danger" className="ml-auto" />
+                )}
+                <Ripple />
+              </Link>
+            </li>
+          ))}
+
+          {isAdmin && adminItems.length > 0 && (
+            <>
+              <li className="nav-section-label">
+                <span>Admin Panel</span>
+              </li>
+              {adminItems.map((item) => (
+                <li key={item.path}>
+                  <Link
+                    to={item.path}
+                    className={`nav-link p-ripple admin-link ${location.pathname === item.path ? 'active' : ''}`}
+                    onClick={() => setSidebarVisible(false)}
+                  >
+                    <i className={item.icon} />
+                    <span>{item.label}</span>
+                    <Ripple />
+                  </Link>
+                </li>
+              ))}
+            </>
+          )}
+        </ul>
+      </nav>
+    );
+  };
+
+  const SidebarContent: React.FC = () => (
+    <div className="sidebar-content">
+      <div className="sidebar-logo">
+        <span className="logo-icon">E</span>
+        <span className="logo-text">EduMCQ</span>
+      </div>
+
+      <div className="sidebar-user-card">
+        <Avatar
+          label={`${user?.firstName?.[0]}${user?.lastName?.[0]}`}
+          shape="circle"
+          size="large"
+          className="user-avatar"
+        />
+        <div className="user-info">
+          <p className="user-name">{`${user?.firstName} ${user?.lastName}`}</p>
+          <span className={`role-badge ${isAdmin ? 'admin' : 'user'}`}>
+            {isAdmin ? 'Admin' : 'Student'}
+          </span>
+        </div>
+      </div>
+
+      {!isAdmin && user && (
+        <div className="question-quota">
+          <div className="quota-header">
+            <span>Questions Used</span>
+            <span className="quota-count">
+              {user.questionsUsedThisMonth}/{user.totalQuestionsAllowed}
+            </span>
+          </div>
+          <div className="quota-bar">
+            <div
+              className="quota-fill"
+              style={{
+                width: `${Math.min(
+                  (user.questionsUsedThisMonth / user.totalQuestionsAllowed) * 100,
+                  100
+                )}%`,
+              }}
+            />
+          </div>
+        </div>
+      )}
+
+      <NavLinks />
+
+      <div className="sidebar-footer">
+        <button
+          className="logout-btn p-ripple"
+          onClick={() => {
+            logout();
+            navigate('/login');
+          }}
+        >
+          <i className="pi pi-sign-out" />
+          <span>Sign Out</span>
+          <Ripple />
+        </button>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="app-layout">
+      {/* Desktop sidebar */}
+      <aside className="desktop-sidebar">
+        <SidebarContent />
+      </aside>
+
+      {/* Mobile sidebar */}
+      <Sidebar
+        visible={sidebarVisible}
+        onHide={() => setSidebarVisible(false)}
+        className="mobile-sidebar-panel"
+      >
+        <SidebarContent />
+      </Sidebar>
+
+      {/* Main content area */}
+      <div className="main-area">
+        {/* Topbar */}
+        <header className="topbar">
+          <div className="topbar-left">
+            <Button
+              icon="pi pi-bars"
+              text
+              className="mobile-menu-btn"
+              onClick={() => setSidebarVisible(true)}
+              aria-label="Open menu"
+            />
+            <h2 className="page-title">
+              {filteredNavItems.find((i) => i.path === location.pathname)?.label || 'EduMCQ'}
+            </h2>
+          </div>
+
+          <div className="topbar-right">
+            <Button
+              icon="pi pi-bell"
+              text
+              rounded
+              className="notification-btn"
+              aria-label="Notifications"
+            />
+
+            <div
+              className="topbar-user"
+              onClick={(e) => menuRef.current?.toggle(e)}
+              aria-controls="user-menu"
+            >
+              <Avatar
+                label={`${user?.firstName?.[0]}${user?.lastName?.[0]}`}
+                shape="circle"
+                size="normal"
+                className="user-avatar-sm"
+              />
+              <span className="topbar-username">{user?.firstName}</span>
+              <i className="pi pi-chevron-down" />
+            </div>
+            <Menu ref={menuRef} model={userMenuItems} popup id="user-menu" />
+          </div>
+        </header>
+
+        {/* Page content */}
+        <main className="page-content">
+          <Outlet />
+        </main>
+      </div>
+    </div>
+  );
+};
+
+export default AppLayout;
