@@ -1,0 +1,175 @@
+/* ===== Master Data Page ===== */
+.master-data-page {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.md-header {
+  margin-bottom: 20px;
+}
+
+.md-header h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #1f2937;
+}
+
+.md-header p {
+  margin: 4px 0 0;
+  color: #6b7280;
+  font-size: 0.9rem;
+}
+
+/* TabView overrides */
+.master-data-page .p-tabview .p-tabview-panels {
+  padding: 16px 0;
+}
+
+.master-data-page .p-tabview-nav {
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 4px;
+  background: #f9fafb;
+}
+
+.master-data-page .p-tabview-nav li {
+  margin-right: 2px;
+}
+
+.master-data-page .p-tabview-nav li .p-tabview-nav-link {
+  border-radius: 6px;
+  padding: 10px 16px;
+  font-weight: 500;
+  color: #6b7280;
+  border: none;
+}
+
+.master-data-page .p-tabview-nav li.p-highlight .p-tabview-nav-link {
+  background: #6366f1;
+  color: white;
+}
+
+.master-data-page .p-tabview-nav li:not(.p-highlight):hover .p-tabview-nav-link {
+  background: #e5e7eb;
+  color: #374151;
+}
+
+/* Card overrides */
+.master-data-page .p-card {
+  border-radius: 12px;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.master-data-page .p-card .p-card-body {
+  padding: 20px;
+}
+
+/* DataTable */
+.master-data-page .p-datatable .p-datatable-thead > tr > th {
+  background: #f9fafb;
+  color: #374151;
+  font-weight: 600;
+  font-size: 0.85rem;
+  padding: 10px 12px;
+  border-bottom: 2px solid #e5e7eb;
+}
+
+.master-data-page .p-datatable .p-datatable-tbody > tr > td {
+  padding: 10px 12px;
+  font-size: 0.9rem;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.master-data-page .p-datatable .p-datatable-tbody > tr:hover {
+  background: #f8fafc;
+}
+
+/* Tree */
+.topic-tree .p-treenode-content {
+  padding: 8px 12px;
+  border-radius: 6px;
+  transition: background 0.15s;
+}
+
+.topic-tree .p-treenode-content:hover {
+  background: #f3f4f6;
+}
+
+.topic-tree .p-treenode-content.p-highlight {
+  background: #eef2ff;
+  color: #6366f1;
+}
+
+.topic-tree .p-tree-toggler {
+  width: 24px;
+  height: 24px;
+  color: #6b7280;
+}
+
+/* Dialog */
+.master-data-page .p-dialog .p-dialog-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.master-data-page .p-dialog .p-dialog-content {
+  padding: 20px;
+}
+
+.master-data-page .p-dialog .p-dialog-footer {
+  padding: 12px 20px;
+  border-top: 1px solid #e5e7eb;
+}
+
+/* Form fields */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field label {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #374151;
+}
+
+.field .p-inputtext,
+.field .p-inputtextarea,
+.field .p-dropdown,
+.field .p-inputnumber {
+  width: 100%;
+}
+
+/* Toggle button */
+.field .p-togglebutton {
+  width: 120px;
+}
+
+/* Dropdown cascade */
+.w-15rem {
+  width: 15rem !important;
+}
+
+.w-20rem {
+  width: 20rem !important;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .master-data-page {
+    padding: 12px;
+  }
+
+  .master-data-page .p-tabview-nav {
+    flex-wrap: wrap;
+  }
+
+  .w-15rem,
+  .w-20rem {
+    width: 100% !important;
+  }
+}

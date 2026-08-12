@@ -159,12 +159,7 @@ export interface QuizSession {
   completedAt?: string;
 }
 
-export interface UserAnswer {
-  questionId: string;
-  selectedChoiceIndex: number;
-  isCorrect: boolean;
-  timeSpentSeconds: number;
-}
+
 
 // ============ SUBSCRIPTION MODELS ============
 export interface SubscriptionPlan {
@@ -235,3 +230,139 @@ export interface ParsedQuestionRow {
   correctAnswerIndex?: number;
   questionHash?: string;
 }
+
+
+// ── Standards ──
+
+export interface Standard {
+  id: string;
+  examId: string;
+  name: string;
+  slug: string;
+  displayOrder: number;
+  isActive: boolean;
+  createdAt: string;
+}
+
+// ── Subjects ──
+export interface Subject {
+  id: string;
+  examId: string;
+  name: string;
+  slug: string;
+  displayOrder: number;
+  isActive: boolean;
+  createdAt: string;
+}
+
+// ── Exams ──
+export interface Exam {
+  id: string;
+  name: string;
+  slug: string;
+  description?: string;
+  logoUrl?: string;
+  isActive: boolean;
+  displayOrder: number;
+  createdAt: string;
+}
+
+// ── Topics ──
+export interface Topic {
+  id: string;
+  subjectId: string;
+  parentId?: string;
+  name: string;
+  slug: string;
+  depthLevel: number;
+  displayOrder: number;
+  isActive: boolean;
+  createdAt: string;
+  children?: Topic[];
+}
+
+// ── Concepts ──
+export interface Concept {
+  id: string;
+  topicId: string;
+  name: string;
+  slug?: string;
+  description?: string;
+  displayOrder: number;
+  isActive: boolean;
+  createdAt: string;
+}
+
+
+// ── Thinking Skills ──
+export interface ThinkingSkill {
+  id: string;
+  name: string;
+  slug: string;
+  description?: string;
+  category: string;
+  displayOrder: number;
+  isActive: boolean;
+  createdAt: string;
+}
+
+
+// ── Hierarchy ──
+export interface HierarchyData {
+  exam: Exam;
+  standards: Standard[];
+  subjects: { subject: Subject; topics: Topic[] }[];
+}
+
+export interface TestConfig {
+  examId: string;
+  standardId: string;
+  subjectId: string;
+  timerMode: 'per-question' | 'total';
+}
+
+export interface Answer {
+  questionId: string;
+  selectedOption?: number; // null = unanswered
+}
+
+export interface TestSubmission {
+  userId: string;
+  subjectId: string;
+  standardId: string;
+  startedAt: string;
+  timeTakenSeconds: number;
+  answers: Answer[];
+}
+
+export interface QuestionResult {
+  questionId: string;
+  questionText: string;
+  topic?: string;
+  concept?: string;
+  difficulty: number;
+  options: (string | undefined)[];
+  correctOption: number;
+  selectedOption?: number;
+  explanation?: string;
+  isCorrect: boolean;
+  isAnswered: boolean;
+}
+
+export interface TestResult {
+  totalQuestions: number;
+  correctCount: number;
+  wrongCount: number;
+  unansweredCount: number;
+  scorePercentage: number;
+  timeTakenSeconds: number;
+  questionResults: QuestionResult[];
+}
+
+export interface ResultData {
+  questions: QuestionRow[];
+  answers: Record<number, number>;
+  result: TestResult;
+  elapsed: number;
+}
+

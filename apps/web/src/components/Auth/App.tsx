@@ -23,6 +23,8 @@ import Dashboard from '../Dashboard/Dashboard';
 
 // Admin-only pages
 import BulkUploadPage from '../BulkUpload/BulkUploadPage';
+import MasterDataPage from '../Admin/MasterDataPage';
+import TestPlayer from '../Test/TestPlayer';
 
 // Lazy-loaded pages (avoids loading heavy components upfront)
 // const QuizPage = React.lazy(() => import('./components/Quiz/QuizPage'));
@@ -99,7 +101,8 @@ const App: React.FC = () => {
                 }
               />
             </Route> */}
-
+            <Route path="admin/masterdata" element={<MasterDataPage />} />
+             <Route path="user/test" element={<TestPlayer />} />
             {/* ── Fallback ── */}
             <Route path="*" element={<Navigate to="/dashboard" replace />} />
           </Routes>

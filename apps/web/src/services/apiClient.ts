@@ -2,7 +2,7 @@ import axios, { type AxiosInstance, AxiosError, type InternalAxiosRequestConfig 
 import type { AuthResponse, RefreshTokenResponse } from '../models/types'
 
 //const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000/api';
-const API_BASE_URL = 'http://localhost:5000/api';
+const API_BASE_URL = 'http://localhost:9000/api';
 const TOKEN_KEY = 'accessToken';
 const REFRESH_TOKEN_KEY = 'refreshToken';
 const USER_KEY = 'user';
@@ -20,7 +20,7 @@ class ApiClient {
       baseURL: API_BASE_URL,
       headers: {
         'Content-Type': 'application/json',
-      },
+      }
     });
 
     this.setupInterceptors();
