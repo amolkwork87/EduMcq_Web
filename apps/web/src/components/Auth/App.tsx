@@ -13,6 +13,8 @@ import { AuthProvider } from '../../context/AuthContext';
 import AppLayout from '../AppLayout';
 import ProtectedRoute from '../../routes/ProtectedRoute';
 
+import LandingPage from '../LandingPage';
+
 // Auth pages
 import LoginPage from '../Auth/LoginPage';
 import SignupPage from '../Auth/SignupPage';
@@ -44,6 +46,7 @@ const App: React.FC = () => {
         <React.Suspense fallback={<PageLoader />}>
           <Routes>
             {/* ── Public routes ── */}
+            <Route path="/" element={<LandingPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/signup" element={<SignupPage />} />
             <Route path="/forgot-password" element={<ForgotPasswordPage />} />
@@ -51,7 +54,7 @@ const App: React.FC = () => {
 
             {/* ── Authenticated routes (both Admin + User) ── */}
             <Route
-              path="/"
+              path="/app"
               element={
                 // <ProtectedRoute>
                   <AppLayout />
@@ -104,7 +107,7 @@ const App: React.FC = () => {
             <Route path="admin/masterdata" element={<MasterDataPage />} />
              <Route path="user/test" element={<TestPlayer />} />
             {/* ── Fallback ── */}
-            <Route path="*" element={<Navigate to="/dashboard" replace />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </React.Suspense>
       </AuthProvider>

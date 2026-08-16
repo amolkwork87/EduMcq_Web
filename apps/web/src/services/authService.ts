@@ -1,145 +1,145 @@
+// services/authService.ts
 import { apiClient } from './apiClient';
-import type{
+import type {
+  UserDto,
   LoginRequest,
   SignupRequest,
   AuthResponse,
   ForgotPasswordRequest,
   ResetPasswordRequest,
-  UserDto,
-  ApiResponse,
+  SocialLoginRequest,
+  OTPRequest,
+  OTPVerifyRequest
 } from '../models/types';
 
+const TOKEN_KEY = 'auth_token';
+const REFRESH_TOKEN_KEY = 'refresh_token';
+const USER_KEY = 'user_data';
+
 class AuthService {
-  /**
-   * User login with email and password
-   */
+  private token: string | null = null;
+  private refreshTokenValue: string | null = null;
+  private user: UserDto | null = null;
+
+  constructor() {
+    this.token = localStorage.getItem(TOKEN_KEY);
+    this.refreshTokenValue = localStorage.getItem(REFRESH_TOKEN_KEY);
+    const userStr = localStorage.getItem(USER_KEY);
+    if (userStr) {
+      try {
+        this.user = JSON.parse(userStr);
+      } catch {
+        this.user = null;
+      }
+    }
+  }
+
+  // Email/Password Login
   async login(credentials: LoginRequest): Promise<AuthResponse> {
-    try {
-      const response = await apiClient.post<ApiResponse<AuthResponse>>('/auth/login', credentials);
-      const { accessToken, refreshToken, user } = response.data.data;
-
-      // Store tokens and user info
-      apiClient.setTokens(accessToken, refreshToken);
-      apiClient.setUser(user);
-
-      return response.data.data;
-    } catch (error) {
-      throw this.handleError(error);
-    }
+    const response = await apiClient.post<AuthResponse>('/auth/login', credentials);
+    this.setSession(response.data);
+    return response.data;
   }
 
-  /**
-   * User registration
-   */
+  // Phone/OTP Login - Send OTP
+  async sendOTP(request: OTPRequest): Promise<{ message: string; otpRef?: string }> {
+    const response = await apiClient.post<{ message: string; otpRef?: string }>('/auth/send-otp', request);
+    return response.data;
+  }
+
+  // Phone/OTP Login - Verify OTP
+  async verifyOTP(request: OTPVerifyRequest): Promise<AuthResponse> {
+    const response = await apiClient.post<AuthResponse>('/auth/verify-otp', request);
+    this.setSession(response.data);
+    return response.data;
+  }
+
+  // Social Login
+  async socialLogin(request: SocialLoginRequest): Promise<AuthResponse> {
+    const response = await apiClient.post<AuthResponse>('/auth/social-login', request);
+    this.setSession(response.data);
+    return response.data;
+  }
+
+  // Signup
   async signup(userData: SignupRequest): Promise<AuthResponse> {
-    try {
-      const response = await apiClient.post<ApiResponse<AuthResponse>>('/auth/signup', userData);
-      const { accessToken, refreshToken, user } = response.data.data;
-
-      // Store tokens and user info
-      apiClient.setTokens(accessToken, refreshToken);
-      apiClient.setUser(user);
-
-      return response.data.data;
-    } catch (error) {
-      throw this.handleError(error);
-    }
+    const response = await apiClient.post<AuthResponse>('/auth/signup', userData);
+    this.setSession(response.data);
+    return response.data;
   }
 
-  /**
-   * Request password reset email
-   */
+  // Forgot Password
   async forgotPassword(request: ForgotPasswordRequest): Promise<void> {
-    try {
-      await apiClient.post<ApiResponse<void>>('/auth/forgot-password', request);
-    } catch (error) {
-      throw this.handleError(error);
-    }
+    await apiClient.post('/auth/forgot-password', request);
   }
 
-  /**
-   * Reset password with token
-   */
+  // Reset Password
   async resetPassword(request: ResetPasswordRequest): Promise<void> {
-    try {
-      await apiClient.post<ApiResponse<void>>('/auth/reset-password', request);
-    } catch (error) {
-      throw this.handleError(error);
-    }
+    await apiClient.post('/auth/reset-password', request);
   }
 
-  /**
-   * Get current user profile
-   */
+  // Get Current User
   async getCurrentUser(): Promise<UserDto> {
-    try {
-      const response = await apiClient.get<ApiResponse<UserDto>>('/auth/me');
-      return response.data.data;
-    } catch (error) {
-      throw this.handleError(error);
-    }
+    const response = await apiClient.get<UserDto>('/auth/me');
+    this.user = response.data;
+    localStorage.setItem(USER_KEY, JSON.stringify(response.data));
+    return response.data;
   }
 
-  /**
-   * Logout and clear tokens
-   */
+  // Refresh Token
+  async refreshToken(): Promise<string> {
+    if (!this.refreshToken) {
+      throw new Error('No refresh token available');
+    }
+    const response = await apiClient.post<{ token: string }>('/auth/refresh', {
+      refreshToken: this.refreshToken
+    });
+    this.token = response.data.token;
+    localStorage.setItem(TOKEN_KEY, response.data.token);
+    return response.data.token;
+  }
+
+  // Logout
   logout(): void {
-    apiClient.clearTokens();
+    this.clearSession();
   }
 
-  /**
-   * Verify email token
-   */
-  async verifyEmail(token: string): Promise<void> {
-    try {
-      await apiClient.post<ApiResponse<void>>('/auth/verify-email', { token });
-    } catch (error) {
-      throw this.handleError(error);
-    }
-  }
-
-  /**
-   * Change user password
-   */
-  async changePassword(oldPassword: string, newPassword: string): Promise<void> {
-    try {
-      await apiClient.post<ApiResponse<void>>('/auth/change-password', {
-        oldPassword,
-        newPassword,
-      });
-    } catch (error) {
-      throw this.handleError(error);
-    }
-  }
-
-  /**
-   * Check if user is authenticated
-   */
+  // Check if authenticated
   isAuthenticated(): boolean {
-    return apiClient.isAuthenticated();
+    return !!this.token && !!this.user;
   }
 
-  /**
-   * Get stored user from localStorage
-   */
+  // Get stored user
   getStoredUser(): UserDto | null {
-    return apiClient.getUser();
+    return this.user;
   }
 
-  /**
-   * Handle API errors with user-friendly messages
-   */
-  private handleError(error: any): Error {
-    if (error.response?.data?.message) {
-      return new Error(error.response.data.message);
+  // Get auth token
+  getToken(): string | null {
+    return this.token;
+  }
+
+  // Private methods
+  private setSession(authResponse: AuthResponse): void {
+    this.token = authResponse.token;
+    this.refreshTokenValue = authResponse.refreshToken || null;
+    this.user = authResponse.user;
+    
+    localStorage.setItem(TOKEN_KEY, authResponse.token);
+    if (authResponse.refreshToken) {
+      localStorage.setItem(REFRESH_TOKEN_KEY, authResponse.refreshToken);
     }
-    if (error.response?.data?.errors?.[0]) {
-      return new Error(error.response.data.errors[0]);
-    }
-    if (error.message) {
-      return new Error(error.message);
-    }
-    return new Error('An unexpected error occurred');
+    localStorage.setItem(USER_KEY, JSON.stringify(authResponse.user));
+  }
+
+  private clearSession(): void {
+    this.token = null;
+    this.refreshTokenValue = null;
+    this.user = null;
+    
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(REFRESH_TOKEN_KEY);
+    localStorage.removeItem(USER_KEY);
   }
 }
 

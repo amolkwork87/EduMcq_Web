@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+// pages/Auth/SignupPage.tsx
+import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { InputText } from 'primereact/inputtext';
 import { Password } from 'primereact/password';
@@ -13,38 +14,69 @@ import '../../styles/AuthStyles.css';
 
 const SignupPage: React.FC = () => {
   const navigate = useNavigate();
-  const { signup, isLoading, error, clearError } = useAuth();
+  const { signup, sendOTP, verifyOTP, isLoading, error, clearError } = useAuth();
+  
   const [formData, setFormData] = useState<SignupRequest>({
     email: '',
     password: '',
     firstName: '',
     lastName: '',
-    role: 'User',
+    role: 'Student',
+    phone: '',
+    username: '',
+    classStandard: '',
+    schoolName: '',
   });
+  
   const [confirmPassword, setConfirmPassword] = useState('');
   const [localError, setLocalError] = useState<string | null>(null);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [agreeTerms, setAgreeTerms] = useState(false);
+  
+  // OTP states
+  const [isPhoneVerified, setIsPhoneVerified] = useState(false);
+  const [otpSent, setOtpSent] = useState(false);
+  const [otp, setOtp] = useState('');
+  const [otpTimer, setOtpTimer] = useState(0);
 
   const roleOptions = [
-    { label: 'Student', value: 'User' },
-    { label: 'Educator', value: 'Admin' },
+    { label: 'Student', value: 'Student' },
+    { label: 'Educator', value: 'Educator' },
+    { label: 'Parent', value: 'Parent' },
   ];
+
+  const classOptions = [
+    { label: 'Class 1', value: '1' },
+    { label: 'Class 2', value: '2' },
+    // ... add more classes
+    { label: 'Class 12', value: '12' },
+  ];
+
+  useEffect(() => {
+    if (otpTimer > 0) {
+      const timer = setTimeout(() => setOtpTimer(otpTimer - 1), 1000);
+      return () => clearTimeout(timer);
+    }
+  }, [otpTimer]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.currentTarget;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-    setLocalError(null);
-    clearError();
+    setFormData((prev) => ({ ...prev, [name]: value }));
+    clearLocalState();
   };
 
   const handleRoleChange = (e: any) => {
-    setFormData((prev) => ({
-      ...prev,
-      role: e.value,
-    }));
+    setFormData((prev) => ({ ...prev, role: e.value }));
+  };
+
+  const handleClassChange = (e: any) => {
+    setFormData((prev) => ({ ...prev, classStandard: e.value }));
+  };
+
+  const clearLocalState = () => {
+    setLocalError(null);
+    setSuccessMessage(null);
+    clearError();
   };
 
   const validateForm = (): boolean => {
@@ -56,7 +88,7 @@ const SignupPage: React.FC = () => {
       setLocalError('Last name is required');
       return false;
     }
-    if (!formData.email.includes('@')) {
+    if (!formData.email || !formData.email.includes('@')) {
       setLocalError('Valid email is required');
       return false;
     }
@@ -72,12 +104,80 @@ const SignupPage: React.FC = () => {
       setLocalError('You must agree to terms and privacy policy');
       return false;
     }
+    if (formData.phone && !isPhoneVerified) {
+      setLocalError('Please verify your phone number');
+      return false;
+    }
     return true;
+  };
+
+  // Send OTP for phone verification
+  const handleSendOTP = async () => {
+    clearLocalState();
+    
+    if (!formData.phone) {
+      setLocalError('Please enter your phone number');
+      return;
+    }
+
+    const phoneRegex = /^[0-9+\-\s()]{10,15}$/;
+    if (!phoneRegex.test(formData.phone)) {
+      setLocalError('Please enter a valid phone number');
+      return;
+    }
+
+    try {
+      await sendOTP({ phone: formData.phone, purpose: 'signup' });
+      setOtpSent(true);
+      setOtpTimer(60);
+      setSuccessMessage('OTP sent to your phone!');
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'Failed to send OTP';
+      setLocalError(errorMessage);
+    }
+  };
+
+  // Verify OTP
+  const handleVerifyOTP = async () => {
+    clearLocalState();
+
+    if (!otp || otp.length !== 6) {
+      setLocalError('Please enter a valid 6-digit OTP');
+      return;
+    }
+
+    try {
+      await verifyOTP({
+        phone: formData.phone,
+        otp: otp,
+        purpose: 'signup'
+      });
+      setIsPhoneVerified(true);
+      setSuccessMessage('Phone number verified!');
+      setOtp('');
+      setOtpSent(false);
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'Invalid OTP';
+      setLocalError(errorMessage);
+    }
+  };
+
+  // Resend OTP
+  const handleResendOTP = async () => {
+    clearLocalState();
+    try {
+      await sendOTP({ phone: formData.phone, purpose: 'signup' });
+      setOtpTimer(60);
+      setSuccessMessage('OTP resent successfully!');
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'Failed to resend OTP';
+      setLocalError(errorMessage);
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLocalError(null);
+    clearLocalState();
 
     if (!validateForm()) {
       return;
@@ -95,7 +195,7 @@ const SignupPage: React.FC = () => {
   return (
     <div className="auth-page-container">
       <div className="auth-page-content">
-        <Card className="auth-card">
+        <Card className="auth-card auth-card-large">
           <div className="auth-header">
             <h1>Join EduMCQ</h1>
             <p>Start your learning journey</p>
@@ -106,17 +206,23 @@ const SignupPage: React.FC = () => {
               severity="error"
               text={error || localError}
               className="w-full mb-4"
-              // onClose={() => {
-              //   setLocalError(null);
-              //   clearError();
-              // }}
+              onClose={clearLocalState}
+            />
+          )}
+
+          {successMessage && (
+            <Message
+              severity="success"
+              text={successMessage}
+              className="w-full mb-4"
+              onClose={() => setSuccessMessage(null)}
             />
           )}
 
           <form onSubmit={handleSubmit} className="auth-form">
             <div className="form-row">
               <div className="form-group">
-                <label htmlFor="firstName">First Name</label>
+                <label htmlFor="firstName">First Name *</label>
                 <InputText
                   id="firstName"
                   name="firstName"
@@ -129,7 +235,7 @@ const SignupPage: React.FC = () => {
               </div>
 
               <div className="form-group">
-                <label htmlFor="lastName">Last Name</label>
+                <label htmlFor="lastName">Last Name *</label>
                 <InputText
                   id="lastName"
                   name="lastName"
@@ -143,7 +249,7 @@ const SignupPage: React.FC = () => {
             </div>
 
             <div className="form-group">
-              <label htmlFor="email">Email Address</label>
+              <label htmlFor="email">Email Address *</label>
               <InputText
                 id="email"
                 name="email"
@@ -157,20 +263,123 @@ const SignupPage: React.FC = () => {
             </div>
 
             <div className="form-group">
-              <label htmlFor="role">I am a</label>
-              <Dropdown
-                id="role"
-                value={formData.role}
-                onChange={handleRoleChange}
-                options={roleOptions}
-                placeholder="Select your role"
+              <label htmlFor="phone">Phone Number</label>
+              <div className="p-inputgroup">
+                <InputText
+                  id="phone"
+                  name="phone"
+                  value={formData.phone}
+                  onChange={handleChange}
+                  placeholder="+91 98765 43210"
+                  className="w-full"
+                  disabled={isLoading || isPhoneVerified}
+                />
+                {!isPhoneVerified ? (
+                  <Button
+                    icon="pi pi-send"
+                    onClick={handleSendOTP}
+                    disabled={isLoading || !formData.phone}
+                    label={otpSent ? 'Resend' : 'Verify'}
+                  />
+                ) : (
+                  <Button
+                    icon="pi pi-check"
+                    className="p-button-success"
+                    label="Verified"
+                    disabled
+                  />
+                )}
+              </div>
+              {otpSent && !isPhoneVerified && (
+                <div className="flex gap-2 mt-2">
+                  <InputText
+                    placeholder="Enter OTP"
+                    value={otp}
+                    onChange={(e) => setOtp(e.target.value)}
+                    maxLength={6}
+                    className="flex-1"
+                  />
+                  <Button
+                    label={otpTimer > 0 ? `${otpTimer}s` : 'Verify'}
+                    onClick={handleVerifyOTP}
+                    disabled={otp.length !== 6 || isLoading}
+                  />
+                  {otpTimer > 0 && (
+                    <Button
+                      label="Resend"
+                      className="p-button-outlined"
+                      onClick={handleResendOTP}
+                      disabled={otpTimer > 0 || isLoading}
+                    />
+                  )}
+                </div>
+              )}
+              {isPhoneVerified && (
+                <small className="block mt-2 text-green-600">
+                  Phone verified successfully!
+                </small>
+              )}
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="username">Username (Optional)</label>
+              <InputText
+                id="username"
+                name="username"
+                value={formData.username}
+                onChange={handleChange}
+                placeholder="johndoe123"
+                className="w-full"
+                disabled={isLoading}
+              />
+              <small className="block mt-2 text-gray-500">
+                Choose a unique username for your profile
+              </small>
+            </div>
+
+            <div className="form-row">
+              <div className="form-group">
+                <label htmlFor="role">I am a *</label>
+                <Dropdown
+                  id="role"
+                  value={formData.role}
+                  onChange={handleRoleChange}
+                  options={roleOptions}
+                  placeholder="Select your role"
+                  className="w-full"
+                  disabled={isLoading}
+                />
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="classStandard">Class</label>
+                <Dropdown
+                  id="classStandard"
+                  value={formData.classStandard}
+                  onChange={handleClassChange}
+                  options={classOptions}
+                  placeholder="Select class"
+                  className="w-full"
+                  disabled={isLoading}
+                />
+              </div>
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="schoolName">School Name</label>
+              <InputText
+                id="schoolName"
+                name="schoolName"
+                value={formData.schoolName}
+                onChange={handleChange}
+                placeholder="Your school name"
                 className="w-full"
                 disabled={isLoading}
               />
             </div>
 
             <div className="form-group">
-              <label htmlFor="password">Password</label>
+              <label htmlFor="password">Password *</label>
               <Password
                 id="password"
                 name="password"
@@ -188,7 +397,7 @@ const SignupPage: React.FC = () => {
             </div>
 
             <div className="form-group">
-              <label htmlFor="confirmPassword">Confirm Password</label>
+              <label htmlFor="confirmPassword">Confirm Password *</label>
               <Password
                 id="confirmPassword"
                 value={confirmPassword}
@@ -222,12 +431,11 @@ const SignupPage: React.FC = () => {
             </div>
 
             <Button
+              type="submit"
               label={isLoading ? 'Creating account...' : 'Create Account'}
               icon={isLoading ? 'pi pi-spin pi-spinner' : 'pi pi-user-plus'}
               className="w-full mb-3"
-              onClick={handleSubmit}
               disabled={isLoading}
-              severity="success"
             />
           </form>
 

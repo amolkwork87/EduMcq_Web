@@ -1,16 +1,5 @@
 // ============ AUTH MODELS ============
-export interface LoginRequest {
-  email: string;
-  password: string;
-}
 
-export interface SignupRequest {
-  email: string;
-  password: string;
-  firstName: string;
-  lastName: string;
-  role: 'Admin' | 'User';
-}
 
 export interface ForgotPasswordRequest {
   email: string;
@@ -22,11 +11,7 @@ export interface ResetPasswordRequest {
   confirmPassword: string;
 }
 
-export interface AuthResponse {
-  accessToken: string;
-  refreshToken: string;
-  user: UserDto;
-}
+
 
 export interface RefreshTokenRequest {
   refreshToken: string;
@@ -40,15 +25,79 @@ export interface RefreshTokenResponse {
 // ============ USER MODELS ============
 export interface UserDto {
   id: string;
-  email: string;
+  email?: string;
+  phone?: string;
+  username?: string;
+  name: string;
+  firstName?: string;
+  lastName?: string;
+  role: 'Admin' | 'User' | 'Student' | 'Educator';
+  avatarUrl?: string;
+  isPhoneVerified: boolean;
+  isEmailVerified: boolean;
+  classStandard?: string;
+  schoolName?: string;
+  targetExamId?: string;
+  preferredLanguage?: string;
+  lastLoginAt?: string;
+  loginCount?: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface LoginRequest {
+  email?: string;
+  password?: string;
+  phone?: string;
+  username?: string;
+}
+
+export interface SocialLoginRequest {
+  provider: 'google' | 'facebook' | 'apple';
+  idToken: string;
+  accessToken?: string;
+}
+
+export interface OTPRequest {
+  phone?: string;
+  email?: string;
+  purpose?: 'login' | 'signup' | 'verification' | 'password_reset';
+}
+
+export interface OTPVerifyRequest {
+  phone?: string;
+  email?: string;
+  otp: string;
+  purpose?: string;
+}
+
+export interface SignupRequest {
+  email?: string;
+  phone?: string;
+  password?: string;
   firstName: string;
   lastName: string;
-  role: 'Admin' | 'User';
-  isEmailVerified: boolean;
-  createdAt: string;
-  subscriptionStatus: 'Active' | 'Inactive' | 'Trial';
-  questionsUsedThisMonth: number;
-  totalQuestionsAllowed: number;
+  role?: string;
+  username?: string;
+  classStandard?: string;
+  schoolName?: string;
+  targetExamId?: string;
+}
+
+export interface ForgotPasswordRequest {
+  email: string;
+}
+
+export interface ResetPasswordRequest {
+  token: string;
+  newPassword: string;
+  confirmPassword: string;
+}
+
+export interface AuthResponse {
+  user: UserDto;
+  token: string;
+  refreshToken?: string;
 }
 
 export interface UserProfileResponse {

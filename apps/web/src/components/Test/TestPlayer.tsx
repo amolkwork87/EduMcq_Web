@@ -126,94 +126,94 @@ const api = {
 
 // ===================== MOCK DATA (Fallback) =====================
 
-const MOCK_EXAMS: Exam[] = [
-  { id: 'e1', name: 'SOF IMO' },
-  { id: 'e2', name: 'CBSE' },
-  { id: 'e3', name: 'ICSE' }
-];
+// const MOCK_EXAMS: Exam[] = [
+//   { id: 'e1', name: 'SOF IMO' },
+//   { id: 'e2', name: 'CBSE' },
+//   { id: 'e3', name: 'ICSE' }
+// ];
 
-const MOCK_STANDARDS: Standard[] = [
-  { id: 's6', examId: 'e1', name: 'Class 6' },
-  { id: 's7', examId: 'e1', name: 'Class 7' },
-  { id: 's8', examId: 'e1', name: 'Class 8' },
-  { id: 's9', examId: 'e2', name: 'Class 9' },
-  { id: 's10', examId: 'e2', name: 'Class 10' }
-];
+// const MOCK_STANDARDS: Standard[] = [
+//   { id: 's6', examId: 'e1', name: 'Class 6' },
+//   { id: 's7', examId: 'e1', name: 'Class 7' },
+//   { id: 's8', examId: 'e1', name: 'Class 8' },
+//   { id: 's9', examId: 'e2', name: 'Class 9' },
+//   { id: 's10', examId: 'e2', name: 'Class 10' }
+// ];
 
-const MOCK_SUBJECTS: Subject[] = [
-  { id: 'sub1', examId: 'e1', name: 'Mathematics' },
-  { id: 'sub2', examId: 'e1', name: 'Science' },
-  { id: 'sub3', examId: 'e2', name: 'Mathematics' },
-  { id: 'sub4', examId: 'e2', name: 'Physics' }
-];
+// const MOCK_SUBJECTS: Subject[] = [
+//   { id: 'sub1', examId: 'e1', name: 'Mathematics' },
+//   { id: 'sub2', examId: 'e1', name: 'Science' },
+//   { id: 'sub3', examId: 'e2', name: 'Mathematics' },
+//   { id: 'sub4', examId: 'e2', name: 'Physics' }
+// ];
 
-const MOCK_QUESTIONS: Question[] = [
-  { 
-    id: 'q1', 
-    questionText: 'What is the HCF of 12 and 18?', 
-    optionA: '2', 
-    optionB: '4', 
-    optionC: '6', 
-    optionD: '9', 
-    correctOption: 2, 
-    explanation: 'Factors of 12: 1,2,3,4,6,12. Factors of 18: 1,2,3,6,9,18. HCF=6.', 
-    difficulty: 1, 
-    topic: 'Number Theory', 
-    concept: 'HCF and LCM' 
-  },
-  { 
-    id: 'q2', 
-    questionText: 'In triangle ABC, if angle A = 50° and angle B = 70°, what is angle C?', 
-    optionA: '50°', 
-    optionB: '60°', 
-    optionC: '70°', 
-    optionD: '80°', 
-    correctOption: 1, 
-    explanation: 'Sum of angles = 180°. Angle C = 180 - 50 - 70 = 60°.', 
-    difficulty: 2, 
-    topic: 'Geometry', 
-    concept: 'Angle Sum Property' 
-  },
-  { 
-    id: 'q3', 
-    questionText: 'What is (-7) + (+3)?', 
-    optionA: '-10', 
-    optionB: '-4', 
-    optionC: '4', 
-    optionD: '10', 
-    correctOption: 1, 
-    explanation: '(-7) + 3 = -4.', 
-    difficulty: 1, 
-    topic: 'Number Theory', 
-    concept: 'Integers' 
-  },
-  { 
-    id: 'q4', 
-    questionText: 'If x + 5 = 12, what is x?', 
-    optionA: '5', 
-    optionB: '7', 
-    optionC: '17', 
-    optionD: '8', 
-    correctOption: 1, 
-    explanation: 'x = 12 - 5 = 7.', 
-    difficulty: 1, 
-    topic: 'Algebra', 
-    concept: 'Simple Equations' 
-  },
-  { 
-    id: 'q5', 
-    questionText: 'Area of rectangle with length 8cm and breadth 5cm?', 
-    optionA: '13 cm²', 
-    optionB: '26 cm²', 
-    optionC: '40 cm²', 
-    optionD: '45 cm²', 
-    correctOption: 2, 
-    explanation: 'Area = 8 × 5 = 40 cm².', 
-    difficulty: 1, 
-    topic: 'Mensuration', 
-    concept: 'Area of Rectangle' 
-  }
-];
+// const MOCK_QUESTIONS: Question[] = [
+//   { 
+//     id: 'q1', 
+//     questionText: 'What is the HCF of 12 and 18?', 
+//     optionA: '2', 
+//     optionB: '4', 
+//     optionC: '6', 
+//     optionD: '9', 
+//     correctOption: 2, 
+//     explanation: 'Factors of 12: 1,2,3,4,6,12. Factors of 18: 1,2,3,6,9,18. HCF=6.', 
+//     difficulty: 1, 
+//     topic: 'Number Theory', 
+//     concept: 'HCF and LCM' 
+//   },
+//   { 
+//     id: 'q2', 
+//     questionText: 'In triangle ABC, if angle A = 50° and angle B = 70°, what is angle C?', 
+//     optionA: '50°', 
+//     optionB: '60°', 
+//     optionC: '70°', 
+//     optionD: '80°', 
+//     correctOption: 1, 
+//     explanation: 'Sum of angles = 180°. Angle C = 180 - 50 - 70 = 60°.', 
+//     difficulty: 2, 
+//     topic: 'Geometry', 
+//     concept: 'Angle Sum Property' 
+//   },
+//   { 
+//     id: 'q3', 
+//     questionText: 'What is (-7) + (+3)?', 
+//     optionA: '-10', 
+//     optionB: '-4', 
+//     optionC: '4', 
+//     optionD: '10', 
+//     correctOption: 1, 
+//     explanation: '(-7) + 3 = -4.', 
+//     difficulty: 1, 
+//     topic: 'Number Theory', 
+//     concept: 'Integers' 
+//   },
+//   { 
+//     id: 'q4', 
+//     questionText: 'If x + 5 = 12, what is x?', 
+//     optionA: '5', 
+//     optionB: '7', 
+//     optionC: '17', 
+//     optionD: '8', 
+//     correctOption: 1, 
+//     explanation: 'x = 12 - 5 = 7.', 
+//     difficulty: 1, 
+//     topic: 'Algebra', 
+//     concept: 'Simple Equations' 
+//   },
+//   { 
+//     id: 'q5', 
+//     questionText: 'Area of rectangle with length 8cm and breadth 5cm?', 
+//     optionA: '13 cm²', 
+//     optionB: '26 cm²', 
+//     optionC: '40 cm²', 
+//     optionD: '45 cm²', 
+//     correctOption: 2, 
+//     explanation: 'Area = 8 × 5 = 40 cm².', 
+//     difficulty: 1, 
+//     topic: 'Mensuration', 
+//     concept: 'Area of Rectangle' 
+//   }
+// ];
 
 // ===================== ICONS =====================
 
@@ -317,7 +317,8 @@ const SetupScreen: React.FC<SetupScreenProps> = ({ onStart }) => {
       const data = await api.getExams();
       setExams(data);
     } catch (_e) {
-      setExams(MOCK_EXAMS);
+      //setExams(MOCK_EXAMS);
+      console.log(_e);
     } finally {
       setLoading(false);
     }
@@ -340,8 +341,10 @@ const SetupScreen: React.FC<SetupScreenProps> = ({ onStart }) => {
       setStandards(stdData);
       setSubjects(subData);
     } catch (_e) {
-      setStandards(MOCK_STANDARDS.filter(s => s.examId === examId));
-      setSubjects(MOCK_SUBJECTS.filter(s => s.examId === examId));
+      // setStandards(MOCK_STANDARDS.filter(s => s.examId === examId));
+      // setSubjects(MOCK_SUBJECTS.filter(s => s.examId === examId));
+
+      console.log(_e);
     }
   };
 
@@ -490,7 +493,8 @@ const TestScreen: React.FC<TestScreenProps> = ({ config, onFinish }) => {
       const data = await api.getQuestions(config.subjectId, config.standardId, QUESTION_COUNT);
       setQuestions(data);
     } catch (_e) {
-      setQuestions(MOCK_QUESTIONS);
+      //setQuestions(MOCK_QUESTIONS);
+      console.log(_e);
     } finally {
       setLoading(false);
     }

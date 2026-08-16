@@ -1,7 +1,17 @@
+// context/AuthContext.tsx
 import React, { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
 import { authService } from '../services/authService';
 import { apiClient } from '../services/apiClient';
-import type { UserDto, LoginRequest, SignupRequest, ForgotPasswordRequest, ResetPasswordRequest } from '../models/types';
+import type {
+  UserDto,
+  LoginRequest,
+  SignupRequest,
+  ForgotPasswordRequest,
+  ResetPasswordRequest,
+  SocialLoginRequest,
+  OTPRequest,
+  OTPVerifyRequest
+} from '../models/types';
 
 interface AuthContextType {
   user: UserDto | null;
@@ -13,22 +23,20 @@ interface AuthContextType {
   logout: () => void;
   forgotPassword: (request: ForgotPasswordRequest) => Promise<void>;
   resetPassword: (request: ResetPasswordRequest) => Promise<void>;
+  sendOTP: (request: OTPRequest) => Promise<{ message: string; otpRef?: string }>;
+  verifyOTP: (request: OTPVerifyRequest) => Promise<void>;
+  socialLogin: (request: SocialLoginRequest) => Promise<void>;
   clearError: () => void;
   refreshUser: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-interface AuthProviderProps {
-  children: ReactNode;
-}
-
-export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
+export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<UserDto | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Initialize auth state from stored token and user
   useEffect(() => {
     const initializeAuth = async () => {
       try {
@@ -37,7 +45,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
           if (storedUser) {
             setUser(storedUser);
           } else {
-            // Fetch current user from API if not in localStorage
             const currentUser = await authService.getCurrentUser();
             setUser(currentUser);
           }
@@ -76,6 +83,49 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       setUser(response.user);
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Signup failed';
+      setError(errorMessage);
+      throw err;
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const sendOTP = async (request: OTPRequest) => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      return await authService.sendOTP(request);
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'Failed to send OTP';
+      setError(errorMessage);
+      throw err;
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const verifyOTP = async (request: OTPVerifyRequest) => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      await authService.verifyOTP(request);
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'OTP verification failed';
+      setError(errorMessage);
+      throw err;
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const socialLogin = async (request: SocialLoginRequest) => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const response = await authService.socialLogin(request);
+      setUser(response.user);
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'Social login failed';
       setError(errorMessage);
       throw err;
     } finally {
@@ -139,6 +189,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     logout,
     forgotPassword,
     resetPassword,
+    sendOTP,
+    verifyOTP,
+    socialLogin,
     clearError,
     refreshUser,
   };
