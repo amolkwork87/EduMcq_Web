@@ -15,10 +15,7 @@ import ProtectedRoute from '../../routes/ProtectedRoute';
 
 import LandingPage from '../LandingPage';
 
-// Auth pages
-import LoginPage from '../Auth/LoginPage';
-import SignupPage from '../Auth/SignupPage';
-import ForgotPasswordPage from '../Auth/ForgotPasswordPage';
+
 
 // Shared pages
 import Dashboard from '../Dashboard/Dashboard';
@@ -27,16 +24,27 @@ import Dashboard from '../Dashboard/Dashboard';
 import BulkUploadPage from '../BulkUpload/BulkUploadPage';
 import MasterDataPage from '../Admin/MasterDataPage';
 import TestPlayer from '../Test/TestPlayer';
+import AdminDashboard from '../../pages/admin/AdminDashboard';
+import QuestionManagement from '../../pages/admin/QuestionManagement';
+import ImageUpload from '../../pages/admin/ImageUpload';
+import TestBuilder from '../../pages/admin/TestBuilder';
+import ResultsDashboard from '../../pages/admin/ResultsDashboard';
+import UserManagement from '../../pages/admin/UserManagement';
+import UserDashboard from '../../pages/user/UserDashboard';
+import QuizLibrary from '../../pages/user/QuizLibrary';
+import SubscriptionPage from '../../pages/user/SubscriptionPage';
+import ProfileSettingsPage from '../../pages/user/ProfileSettingsPage';
+import ProgressAnalytics from '../../pages/user/ProgressAnalytics';
+import Bookmarks from '../../pages/user/Bookmarks';
+import Leaderboard from '../../pages/user/Leaderboard';
+import Settings from '../../pages/admin/Settings';
+import Article from '../../pages/user/ArticleDisplay';
+import ArticleDisplay from '../../pages/user/ArticleDisplay';
+import ArticleAdmin from '../../pages/admin/Article';
 
 // Lazy-loaded pages (avoids loading heavy components upfront)
 // const QuizPage = React.lazy(() => import('./components/Quiz/QuizPage'));
-// const ProgressPage = React.lazy(() => import('./components/Progress/ProgressPage'));
-// const LeaderboardPage = React.lazy(() => import('./components/Leaderboard/LeaderboardPage'));
-// const SubscriptionPage = React.lazy(() => import('./components/Subscription/SubscriptionPage'));
-// const ProfilePage = React.lazy(() => import('./components/Profile/ProfilePage'));
-// const AdminQuestionsPage = React.lazy(() => import('../Admin/AdminQuestionsPage'));
-// const AdminResultsPage = React.lazy(() => import('../Admin/AdminResultsPage'));
-// const AdminUsersPage = React.lazy(() => import('../Admin/AdminUsersPage'));
+
 const UnauthorizedPage = React.lazy(() => import('../UnauthorizedPage'));
 
 const App: React.FC = () => {
@@ -45,68 +53,105 @@ const App: React.FC = () => {
       <AuthProvider>
         <React.Suspense fallback={<PageLoader />}>
           <Routes>
-            {/* ── Public routes ── */}
+            {/* Public */}
             <Route path="/" element={<LandingPage />} />
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/signup" element={<SignupPage />} />
-            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
             <Route path="/unauthorized" element={<UnauthorizedPage />} />
 
-            {/* ── Authenticated routes (both Admin + User) ── */}
+            {/* Authenticated area – single layout */}
             <Route
               path="/app"
               element={
-                // <ProtectedRoute>
+                <ProtectedRoute>
                   <AppLayout />
-                // </ProtectedRoute>
+                </ProtectedRoute>
               }
             >
-              <Route index element={<Navigate to="/dashboard" replace />} />
+              {/* Shared */}
+              <Route index element={<Navigate to="dashboard" replace />} />
               <Route path="dashboard" element={<Dashboard />} />
-              {/* <Route path="quiz" element={<QuizPage />} />
-              <Route path="progress" element={<ProgressPage />} />
-              <Route path="leaderboard" element={<LeaderboardPage />} />
-              <Route path="subscription" element={<SubscriptionPage />} />
-              <Route path="profile" element={<ProfilePage />} /> */}
-              </Route>
 
-              {/* ── Admin-only routes ── */}
+              {/* User routes */}
+              <Route path="mock-tests" element={<TestPlayer />} />
+              <Route path="quizzes" element={<QuizLibrary />} />
+              <Route path="progress" element={<ProgressAnalytics />} />
+              <Route path="bookmarks" element={<Bookmarks />} />
+              <Route path="leaderboard" element={<Leaderboard />} />
+              <Route path="subscription" element={<SubscriptionPage />} />
+              <Route path="profile" element={<ProfileSettingsPage />} />
+              <Route path="article" element={<ArticleDisplay />} />
+
+              {/* Admin routes – protected by role */}
               <Route
                 path="admin/bulk-upload"
                 element={
-                  // <ProtectedRoute requiredRole="Admin">
+                  <ProtectedRoute requiredRole="admin">
                     <BulkUploadPage />
-                  // </ProtectedRoute>
+                  </ProtectedRoute>
                 }
               />
-              {/* <Route
+              <Route
                 path="admin/questions"
                 element={
-                  <ProtectedRoute requiredRole="Admin">
-                    <AdminQuestionsPage />
+                  <ProtectedRoute requiredRole="admin">
+                    <QuestionManagement />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="admin/image-upload"
+                element={
+                  <ProtectedRoute requiredRole="admin">
+                    <ImageUpload />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="admin/test-builder"
+                element={
+                  <ProtectedRoute requiredRole="admin">
+                    <TestBuilder />
                   </ProtectedRoute>
                 }
               />
               <Route
                 path="admin/results"
                 element={
-                  <ProtectedRoute requiredRole="Admin">
-                    <AdminResultsPage />
-                  </ProtectedRoute>
-                }
-              /> 
-              <Route
-                path="admin/users"
-                element={
-                  <ProtectedRoute requiredRole="Admin">
-                    <AdminUsersPage />
+                  <ProtectedRoute requiredRole="admin">
+                    <ResultsDashboard />
                   </ProtectedRoute>
                 }
               />
-            </Route> */}
-            <Route path="admin/masterdata" element={<MasterDataPage />} />
-             <Route path="user/test" element={<TestPlayer />} />
-            {/* ── Fallback ── */}
+              <Route
+                path="admin/users"
+                element={
+                  <ProtectedRoute requiredRole="admin">
+                    <UserManagement />
+                  </ProtectedRoute>
+                }
+              />
+
+              <Route
+                path="admin/settings"
+                element={
+                  <ProtectedRoute requiredRole="admin">
+                    <Settings />
+                  </ProtectedRoute>
+                }
+              />
+
+               <Route
+                path="admin/article"
+                element={
+                  <ProtectedRoute requiredRole="admin">
+                    <ArticleAdmin />
+                  </ProtectedRoute>
+                }
+              />
+            
+            </Route>
+            
+
+            {/* Fallback */}
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </React.Suspense>
@@ -115,24 +160,15 @@ const App: React.FC = () => {
   );
 };
 
-const PageLoader: React.FC = () => (
+const PageLoader = () => (
   <div style={{
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    height: '100vh',
-    flexDirection: 'column',
-    gap: '1rem',
-    color: '#667eea',
-    fontFamily: 'system-ui, sans-serif',
+    display: 'flex', alignItems: 'center', justifyContent: 'center',
+    height: '100vh', flexDirection: 'column', gap: '1rem', color: '#667eea'
   }}>
     <div style={{
-      width: 48,
-      height: 48,
-      border: '4px solid #e5e7eb',
-      borderTop: '4px solid #667eea',
-      borderRadius: '50%',
-      animation: 'spin 0.8s linear infinite',
+      width: 48, height: 48,
+      border: '4px solid #e5e7eb', borderTop: '4px solid #667eea',
+      borderRadius: '50%', animation: 'spin 0.8s linear infinite'
     }} />
     <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
     <p style={{ margin: 0, color: '#6b7280' }}>Loading…</p>

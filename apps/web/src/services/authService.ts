@@ -56,6 +56,7 @@ class AuthService {
 
   // Social Login
   async socialLogin(request: SocialLoginRequest): Promise<AuthResponse> {
+    debugger;
     const response = await apiClient.post<AuthResponse>('/auth/social-login', request);
     this.setSession(response.data);
     return response.data;
@@ -121,11 +122,11 @@ class AuthService {
 
   // Private methods
   private setSession(authResponse: AuthResponse): void {
-    this.token = authResponse.token;
+    this.token = authResponse.accessToken;
     this.refreshTokenValue = authResponse.refreshToken || null;
     this.user = authResponse.user;
     
-    localStorage.setItem(TOKEN_KEY, authResponse.token);
+    localStorage.setItem(TOKEN_KEY, authResponse.accessToken);
     if (authResponse.refreshToken) {
       localStorage.setItem(REFRESH_TOKEN_KEY, authResponse.refreshToken);
     }

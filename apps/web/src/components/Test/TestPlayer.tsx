@@ -124,167 +124,6 @@ const api = {
   }
 };
 
-// ===================== MOCK DATA (Fallback) =====================
-
-// const MOCK_EXAMS: Exam[] = [
-//   { id: 'e1', name: 'SOF IMO' },
-//   { id: 'e2', name: 'CBSE' },
-//   { id: 'e3', name: 'ICSE' }
-// ];
-
-// const MOCK_STANDARDS: Standard[] = [
-//   { id: 's6', examId: 'e1', name: 'Class 6' },
-//   { id: 's7', examId: 'e1', name: 'Class 7' },
-//   { id: 's8', examId: 'e1', name: 'Class 8' },
-//   { id: 's9', examId: 'e2', name: 'Class 9' },
-//   { id: 's10', examId: 'e2', name: 'Class 10' }
-// ];
-
-// const MOCK_SUBJECTS: Subject[] = [
-//   { id: 'sub1', examId: 'e1', name: 'Mathematics' },
-//   { id: 'sub2', examId: 'e1', name: 'Science' },
-//   { id: 'sub3', examId: 'e2', name: 'Mathematics' },
-//   { id: 'sub4', examId: 'e2', name: 'Physics' }
-// ];
-
-// const MOCK_QUESTIONS: Question[] = [
-//   { 
-//     id: 'q1', 
-//     questionText: 'What is the HCF of 12 and 18?', 
-//     optionA: '2', 
-//     optionB: '4', 
-//     optionC: '6', 
-//     optionD: '9', 
-//     correctOption: 2, 
-//     explanation: 'Factors of 12: 1,2,3,4,6,12. Factors of 18: 1,2,3,6,9,18. HCF=6.', 
-//     difficulty: 1, 
-//     topic: 'Number Theory', 
-//     concept: 'HCF and LCM' 
-//   },
-//   { 
-//     id: 'q2', 
-//     questionText: 'In triangle ABC, if angle A = 50° and angle B = 70°, what is angle C?', 
-//     optionA: '50°', 
-//     optionB: '60°', 
-//     optionC: '70°', 
-//     optionD: '80°', 
-//     correctOption: 1, 
-//     explanation: 'Sum of angles = 180°. Angle C = 180 - 50 - 70 = 60°.', 
-//     difficulty: 2, 
-//     topic: 'Geometry', 
-//     concept: 'Angle Sum Property' 
-//   },
-//   { 
-//     id: 'q3', 
-//     questionText: 'What is (-7) + (+3)?', 
-//     optionA: '-10', 
-//     optionB: '-4', 
-//     optionC: '4', 
-//     optionD: '10', 
-//     correctOption: 1, 
-//     explanation: '(-7) + 3 = -4.', 
-//     difficulty: 1, 
-//     topic: 'Number Theory', 
-//     concept: 'Integers' 
-//   },
-//   { 
-//     id: 'q4', 
-//     questionText: 'If x + 5 = 12, what is x?', 
-//     optionA: '5', 
-//     optionB: '7', 
-//     optionC: '17', 
-//     optionD: '8', 
-//     correctOption: 1, 
-//     explanation: 'x = 12 - 5 = 7.', 
-//     difficulty: 1, 
-//     topic: 'Algebra', 
-//     concept: 'Simple Equations' 
-//   },
-//   { 
-//     id: 'q5', 
-//     questionText: 'Area of rectangle with length 8cm and breadth 5cm?', 
-//     optionA: '13 cm²', 
-//     optionB: '26 cm²', 
-//     optionC: '40 cm²', 
-//     optionD: '45 cm²', 
-//     correctOption: 2, 
-//     explanation: 'Area = 8 × 5 = 40 cm².', 
-//     difficulty: 1, 
-//     topic: 'Mensuration', 
-//     concept: 'Area of Rectangle' 
-//   }
-// ];
-
-// ===================== ICONS =====================
-
-const PlayIcon: React.FC = () => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-    <path d="M8 5v14l11-7z"/>
-  </svg>
-);
-
-const PrevIcon: React.FC = () => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <polyline points="15 18 9 12 15 6" />
-  </svg>
-);
-
-const NextIcon: React.FC = () => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <polyline points="9 18 15 12 9 6" />
-  </svg>
-);
-
-const CheckIcon: React.FC = () => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-    <polyline points="20 6 9 17 4 12" />
-  </svg>
-);
-
-const ListIcon: React.FC = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <line x1="8" y1="6" x2="21" y2="6" />
-    <line x1="8" y1="12" x2="21" y2="12" />
-    <line x1="8" y1="18" x2="21" y2="18" />
-    <line x1="3" y1="6" x2="3.01" y2="6" />
-    <line x1="3" y1="12" x2="3.01" y2="12" />
-    <line x1="3" y1="18" x2="3.01" y2="18" />
-  </svg>
-);
-
-const RetryIcon: React.FC = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M1 4v6h6" />
-    <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
-  </svg>
-);
-
-const BackIcon: React.FC = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <polyline points="15 18 9 12 15 6" />
-  </svg>
-);
-
-const ChevronIcon: React.FC<{ open?: boolean }> = ({ open }) => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ transform: open ? 'rotate(180deg)' : 'none', transition: 'transform 0.3s ease' }}>
-    <polyline points="6 9 12 15 18 9" />
-  </svg>
-);
-
-const AwardIcon: React.FC = () => (
-  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M12 15v2m-6 4h12M6 21l1-4h10l1 4M8 9l1-2 2-1 3 1 2 2-2 3-3 1-3-1-2-3z" />
-    <path d="M14 8l-2-3-2 3" />
-  </svg>
-);
-
-const ClockIcon: React.FC = () => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <circle cx="12" cy="12" r="10" />
-    <polyline points="12 6 12 12 16 14" />
-  </svg>
-);
-
 // ===================== CONSTANTS =====================
 
 const TIME_PER_QUESTION: number = 30;
@@ -307,8 +146,10 @@ const SetupScreen: React.FC<SetupScreenProps> = ({ onStart }) => {
   const [timerMode, setTimerMode] = useState<'per-question' | 'total'>('per-question');
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+  const [animateIn, setAnimateIn] = useState<boolean>(false);
 
   useEffect(() => {
+    setAnimateIn(true);
     loadExams();
   }, []);
 
@@ -317,7 +158,6 @@ const SetupScreen: React.FC<SetupScreenProps> = ({ onStart }) => {
       const data = await api.getExams();
       setExams(data);
     } catch (_e) {
-      //setExams(MOCK_EXAMS);
       console.log(_e);
     } finally {
       setLoading(false);
@@ -341,9 +181,6 @@ const SetupScreen: React.FC<SetupScreenProps> = ({ onStart }) => {
       setStandards(stdData);
       setSubjects(subData);
     } catch (_e) {
-      // setStandards(MOCK_STANDARDS.filter(s => s.examId === examId));
-      // setSubjects(MOCK_SUBJECTS.filter(s => s.examId === examId));
-
       console.log(_e);
     }
   };
@@ -362,89 +199,129 @@ const SetupScreen: React.FC<SetupScreenProps> = ({ onStart }) => {
 
   if (loading) {
     return (
-      <div className="tp-card">
-        <div className="tp-loading">Loading...</div>
+      <div className={`tp-container ${animateIn ? 'fade-in' : ''}`}>
+        <div className="tp-loader">
+          <div className="tp-loader-spinner"></div>
+          <p className="tp-loader-text">Loading...</p>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="tp-card tp-setup">
-      <div className="tp-setup-header">
-        <div className="tp-setup-badge">📝 Practice Test</div>
-        <h1 className="tp-title">Start a practice test</h1>
-        <p className="tp-subtitle">Select your preferences to begin</p>
-      </div>
+    <div className={`tp-container ${animateIn ? 'fade-in' : ''}`}>
+      <div className="tp-card tp-setup">
+        <div className="tp-setup-header">
+          <div className="tp-setup-icon">
+            <i className="pi pi-pencil" />
+          </div>
+          <div className="tp-setup-header-text">
+            <h1 className="tp-title">Practice Test</h1>
+            <p className="tp-subtitle">Select your preferences to begin</p>
+          </div>
+          <div className="tp-setup-badge">📝 Test</div>
+        </div>
 
-      {error && <div className="tp-error">{error}</div>}
+        {error && <div className="tp-error">{error}</div>}
 
-      <div className="tp-field">
-        <label className="tp-label">Exam</label>
-        <select 
-          value={selectedExam} 
-          onChange={(e: React.ChangeEvent<HTMLSelectElement>) => handleExamChange(e.target.value)}
-        >
-          <option value="">Select exam...</option>
-          {exams.map(e => (
-            <option key={e.id} value={e.id}>{e.name}</option>
-          ))}
-        </select>
-      </div>
+        <div className="tp-form">
+          <div className="tp-field">
+            <label className="tp-label">
+              <i className="pi pi-graduation-cap" />
+              Exam
+            </label>
+            <select 
+              value={selectedExam} 
+              onChange={(e: React.ChangeEvent<HTMLSelectElement>) => handleExamChange(e.target.value)}
+              className="tp-select"
+            >
+              <option value="">Select exam...</option>
+              {exams.map(e => (
+                <option key={e.id} value={e.id}>{e.name}</option>
+              ))}
+            </select>
+          </div>
 
-      <div className="tp-field">
-        <label className="tp-label">Standard / Class</label>
-        <select 
-          value={selectedStandard} 
-          onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setSelectedStandard(e.target.value)} 
-          disabled={!selectedExam}
-        >
-          <option value="">Select standard...</option>
-          {standards.map(s => (
-            <option key={s.id} value={s.id}>{s.name}</option>
-          ))}
-        </select>
-      </div>
+          <div className="tp-field">
+            <label className="tp-label">
+              <i className="pi pi-users" />
+              Standard / Class
+            </label>
+            <select 
+              value={selectedStandard} 
+              onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setSelectedStandard(e.target.value)} 
+              disabled={!selectedExam}
+              className="tp-select"
+            >
+              <option value="">Select standard...</option>
+              {standards.map(s => (
+                <option key={s.id} value={s.id}>{s.name}</option>
+              ))}
+            </select>
+          </div>
 
-      <div className="tp-field">
-        <label className="tp-label">Subject</label>
-        <select 
-          value={selectedSubject} 
-          onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setSelectedSubject(e.target.value)} 
-          disabled={!selectedExam}
-        >
-          <option value="">Select subject...</option>
-          {subjects.map(s => (
-            <option key={s.id} value={s.id}>{s.name}</option>
-          ))}
-        </select>
-      </div>
+          <div className="tp-field">
+            <label className="tp-label">
+              <i className="pi pi-book" />
+              Subject
+            </label>
+            <select 
+              value={selectedSubject} 
+              onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setSelectedSubject(e.target.value)} 
+              disabled={!selectedExam}
+              className="tp-select"
+            >
+              <option value="">Select subject...</option>
+              {subjects.map(s => (
+                <option key={s.id} value={s.id}>{s.name}</option>
+              ))}
+            </select>
+          </div>
 
-      <div className="tp-field">
-        <label className="tp-label">Timer mode</label>
-        <div className="tp-mode-toggle">
+          <div className="tp-field">
+            <label className="tp-label">
+              <i className="pi pi-clock" />
+              Timer Mode
+            </label>
+            <div className="tp-mode-toggle">
+              <button 
+                className={`tp-mode-btn ${timerMode === 'per-question' ? 'active' : ''}`}
+                onClick={() => setTimerMode('per-question')}
+              >
+                <div className="tp-mode-icon">⏱️</div>
+                <div>
+                  <div className="tp-mode-title">Per Question</div>
+                  <div className="tp-mode-desc">30 seconds each</div>
+                </div>
+                {timerMode === 'per-question' && <div className="tp-mode-check">✓</div>}
+              </button>
+              <button 
+                className={`tp-mode-btn ${timerMode === 'total' ? 'active' : ''}`}
+                onClick={() => setTimerMode('total')}
+              >
+                <div className="tp-mode-icon">📊</div>
+                <div>
+                  <div className="tp-mode-title">Total Test</div>
+                  <div className="tp-mode-desc">5 minutes total</div>
+                </div>
+                {timerMode === 'total' && <div className="tp-mode-check">✓</div>}
+              </button>
+            </div>
+          </div>
+
           <button 
-            className={`tp-mode-btn ${timerMode === 'per-question' ? 'active' : ''}`}
-            onClick={() => setTimerMode('per-question')}
+            className={`tp-btn-primary ${!canStart ? 'disabled' : ''}`} 
+            onClick={handleStart} 
+            disabled={!canStart}
           >
-            <div className="tp-mode-title">⏱️ Per question</div>
-            <div className="tp-mode-desc">30s each</div>
-          </button>
-          <button 
-            className={`tp-mode-btn ${timerMode === 'total' ? 'active' : ''}`}
-            onClick={() => setTimerMode('total')}
-          >
-            <div className="tp-mode-title">📊 Total test</div>
-            <div className="tp-mode-desc">5 min total</div>
+            <span className="tp-flex-center">
+              <i className="pi pi-play" />
+              <span style={{ marginLeft: 10 }}>Start Test</span>
+              <i className="pi pi-arrow-right" style={{ marginLeft: 'auto' }} />
+            </span>
           </button>
         </div>
       </div>
-
-      <button className="tp-btn-primary" onClick={handleStart} disabled={!canStart}>
-        <span className="tp-flex-center">
-          <PlayIcon />
-          <span style={{ marginLeft: 10 }}>Start test</span>
-        </span>
-      </button>
     </div>
   );
 };
@@ -470,9 +347,11 @@ const TestScreen: React.FC<TestScreenProps> = ({ config, onFinish }) => {
   const [loading, setLoading] = useState<boolean>(true);
   const [testStartTime] = useState<number>(Date.now());
   const [isTransitioning, setIsTransitioning] = useState<boolean>(false);
+  const [animateIn, setAnimateIn] = useState<boolean>(false);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
+    setAnimateIn(true);
     loadQuestions();
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
@@ -493,7 +372,6 @@ const TestScreen: React.FC<TestScreenProps> = ({ config, onFinish }) => {
       const data = await api.getQuestions(config.subjectId, config.standardId, QUESTION_COUNT);
       setQuestions(data);
     } catch (_e) {
-      //setQuestions(MOCK_QUESTIONS);
       console.log(_e);
     } finally {
       setLoading(false);
@@ -540,7 +418,7 @@ const TestScreen: React.FC<TestScreenProps> = ({ config, onFinish }) => {
         handleFinish();
       }
       setIsTransitioning(false);
-    }, 200);
+    }, 300);
   };
 
   const handlePrev = (): void => {
@@ -550,7 +428,7 @@ const TestScreen: React.FC<TestScreenProps> = ({ config, onFinish }) => {
       setTimeout(() => {
         setCurrentQ(currentQ - 1);
         setIsTransitioning(false);
-      }, 200);
+      }, 300);
     }
   };
 
@@ -563,7 +441,7 @@ const TestScreen: React.FC<TestScreenProps> = ({ config, onFinish }) => {
         startTimer(TIME_PER_QUESTION);
       }
       setIsTransitioning(false);
-    }, 200);
+    }, 300);
   };
 
   const handleSubmitEarly = (): void => {
@@ -593,16 +471,23 @@ const TestScreen: React.FC<TestScreenProps> = ({ config, onFinish }) => {
 
   if (loading) {
     return (
-      <div className="tp-card">
-        <div className="tp-loading">Loading questions...</div>
+      <div className={`tp-container ${animateIn ? 'fade-in' : ''}`}>
+        <div className="tp-loader">
+          <div className="tp-loader-spinner"></div>
+          <p className="tp-loader-text">Loading questions...</p>
+        </div>
       </div>
     );
   }
   
   if (questions.length === 0) {
     return (
-      <div className="tp-card">
-        <div className="tp-error">No questions available.</div>
+      <div className={`tp-container ${animateIn ? 'fade-in' : ''}`}>
+        <div className="tp-card tp-error-state">
+          <div className="tp-error-icon">😕</div>
+          <h3>No questions available</h3>
+          <p>Try selecting a different subject or standard.</p>
+        </div>
       </div>
     );
   }
@@ -615,6 +500,7 @@ const TestScreen: React.FC<TestScreenProps> = ({ config, onFinish }) => {
   const isLast = currentQ === questions.length - 1;
   const isWarn = timeLeft <= 10;
   const progress = ((currentQ + 1) / questions.length) * 100;
+  const answeredCount = Object.keys(answers).length;
 
   // Circular progress for timer
   const radius = 38;
@@ -623,94 +509,119 @@ const TestScreen: React.FC<TestScreenProps> = ({ config, onFinish }) => {
   const dashOffset = circumference * (1 - timerProgress);
 
   return (
-    <div className="tp-card tp-test">
-      {/* Header */}
-      <div className="tp-test-header">
-        <div className="tp-q-counter">
-          <span className="tp-q-num">{currentQ + 1}</span>
-          <span className="tp-q-total">/{questions.length}</span>
+    <div className={`tp-container tp-test-screen ${animateIn ? 'fade-in' : ''}`}>
+      <div className="tp-card tp-test">
+        {/* Header */}
+        <div className="tp-test-header">
+          <div className="tp-q-counter">
+            <span className="tp-q-num">{currentQ + 1}</span>
+            <span className="tp-q-total">/{questions.length}</span>
+          </div>
+          <div className="tp-test-stats">
+            <span className="tp-answered-count">
+              <i className="pi pi-check-circle" />
+              {answeredCount} answered
+            </span>
+            <button className="tp-btn-submit" onClick={handleSubmitEarly}>
+              <i className="pi pi-check" />
+              Submit
+            </button>
+          </div>
         </div>
-        <button className="tp-btn-ghost" onClick={handleSubmitEarly}>Submit test</button>
-      </div>
 
-      {/* Progress Bar */}
-      <div className="tp-progress-bar">
-        <div className="tp-progress-fill" style={{ width: `${progress}%` }} />
-        <div className="tp-progress-dots">
-          {questions.map((_, i) => (
+        {/* Progress Bar */}
+        <div className="tp-progress-section">
+          <div className="tp-progress-bar">
+            <div className="tp-progress-fill" style={{ width: `${progress}%` }} />
+          </div>
+          <div className="tp-progress-dots">
+            {questions.map((_, i) => (
+              <div 
+                key={i}
+                className={`tp-progress-dot ${answers[i] !== undefined ? 'answered' : ''} ${i === currentQ ? 'current' : ''}`}
+                onClick={() => handleGoToQuestion(i)}
+                title={`Question ${i + 1}`}
+              />
+            ))}
+          </div>
+        </div>
+
+        {/* Timer */}
+        <div className="tp-timer-wrap">
+          <div className={`tp-timer-ring ${isWarn ? 'warn' : ''}`}>
+            <svg viewBox="0 0 86 86">
+              <circle className="tp-ring-bg" cx="43" cy="43" r={radius} />
+              <circle
+                className="tp-ring-fill"
+                cx="43"
+                cy="43"
+                r={radius}
+                strokeDasharray={circumference}
+                strokeDashoffset={dashOffset}
+              />
+            </svg>
+            <div className={`tp-timer ${isWarn ? 'warn' : ''}`}>
+              <span className="tp-timer-mins">{mins.toString().padStart(2, '0')}</span>
+              <span className="tp-timer-sep">:</span>
+              <span className="tp-timer-secs">{secs.toString().padStart(2, '0')}</span>
+            </div>
+          </div>
+          {isWarn && <div className="tp-timer-warn">⚠️ Time running out!</div>}
+        </div>
+
+        {/* Question */}
+        <div className="tp-question-area">
+          <div className="tp-q-meta">
+            {q.topic && <span className="tp-q-topic"><i className="pi pi-tag" />{q.topic}</span>}
+            {q.concept && <span className="tp-q-concept"><i className="pi pi-lightbulb" />{q.concept}</span>}
+            <span className="tp-q-difficulty">
+              {Array(q.difficulty).fill('⭐').join('')}
+            </span>
+          </div>
+          <div className="tp-q-text">{q.questionText}</div>
+        </div>
+
+        {/* Options */}
+        <div className="tp-opt-list">
+          {options.map((opt, i) => (
             <div 
-              key={i}
-              className={`tp-progress-dot ${i <= currentQ ? 'done' : ''} ${i === currentQ ? 'current' : ''}`}
-              onClick={() => handleGoToQuestion(i)}
-            />
+              key={i} 
+              className={`tp-opt ${answers[currentQ] === i ? 'selected' : ''}`}
+              onClick={() => handleSelectOption(i)}
+            >
+              <div className={`tp-opt-letter ${answers[currentQ] === i ? 'selected' : ''}`}>
+                {labels[i]}
+              </div>
+              <div className="tp-opt-text">{opt}</div>
+              {answers[currentQ] === i && (
+                <div className="tp-opt-check">
+                  <i className="pi pi-check" />
+                </div>
+              )}
+            </div>
           ))}
         </div>
-      </div>
 
-      {/* Timer */}
-      <div className="tp-timer-wrap">
-        <div className={`tp-timer-ring ${isWarn ? 'warn' : ''}`}>
-          <svg viewBox="0 0 86 86">
-            <circle className="tp-ring-bg" cx="43" cy="43" r={radius} />
-            <circle
-              className="tp-ring-fill"
-              cx="43"
-              cy="43"
-              r={radius}
-              strokeDasharray={circumference}
-              strokeDashoffset={dashOffset}
-            />
-          </svg>
-          <div className={`tp-timer ${isWarn ? 'warn' : ''}`}>
-            <span className="tp-timer-mins">{mins.toString().padStart(2, '0')}</span>
-            <span className="tp-timer-sep">:</span>
-            <span className="tp-timer-secs">{secs.toString().padStart(2, '0')}</span>
-          </div>
-        </div>
-      </div>
-
-      {/* Question */}
-      <div className="tp-question-area">
-        <div className="tp-q-meta">
-          {q.topic && <span className="tp-q-topic">{q.topic}</span>}
-          {q.concept && <span className="tp-q-concept">{q.concept}</span>}
-          <span className="tp-q-difficulty">★ {q.difficulty}</span>
-        </div>
-        <div className="tp-q-text">{q.questionText}</div>
-      </div>
-
-      {/* Options */}
-      <div className="tp-opt-list">
-        {options.map((opt, i) => (
-          <div 
-            key={i} 
-            className={`tp-opt ${answers[currentQ] === i ? 'selected' : ''}`}
-            onClick={() => handleSelectOption(i)}
+        {/* Navigation */}
+        <div className="tp-nav-bar">
+          <button 
+            className={`tp-nav-btn tp-nav-prev ${currentQ === 0 ? 'disabled' : ''}`} 
+            onClick={handlePrev} 
+            disabled={currentQ === 0}
           >
-            <div className={`tp-opt-letter ${answers[currentQ] === i ? 'selected' : ''}`}>
-              {labels[i]}
-            </div>
-            <div className="tp-opt-text">{opt}</div>
-            {answers[currentQ] === i && (
-              <div className="tp-opt-check">
-                <CheckIcon />
-              </div>
-            )}
+            <i className="pi pi-chevron-left" />
+            <span>Previous</span>
+          </button>
+
+          <div className="tp-nav-center">
+            <span className="tp-nav-progress">{currentQ + 1} / {questions.length}</span>
           </div>
-        ))}
-      </div>
 
-      {/* Navigation */}
-      <div className="tp-nav-bar">
-        <button className="tp-nav-btn tp-nav-prev" onClick={handlePrev} disabled={currentQ === 0}>
-          <PrevIcon />
-          <span>Previous</span>
-        </button>
-
-        <button className="tp-nav-btn tp-nav-next" onClick={handleNext}>
-          <span>{isLast ? 'Submit' : 'Next'}</span>
-          {isLast ? <CheckIcon /> : <NextIcon />}
-        </button>
+          <button className="tp-nav-btn tp-nav-next" onClick={handleNext}>
+            <span>{isLast ? 'Submit' : 'Next'}</span>
+            <i className={`pi ${isLast ? 'pi-check' : 'pi-chevron-right'}`} />
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -726,6 +637,11 @@ interface ResultScreenProps {
 
 const ResultScreen: React.FC<ResultScreenProps> = ({ resultData, onRetry, onReview }) => {
   const { questions, answers, elapsed } = resultData;
+  const [animateIn, setAnimateIn] = useState<boolean>(false);
+
+  useEffect(() => {
+    setAnimateIn(true);
+  }, []);
 
   let correct = 0, wrong = 0, unanswered = 0;
   questions.forEach((q, i) => {
@@ -741,18 +657,22 @@ const ResultScreen: React.FC<ResultScreenProps> = ({ resultData, onRetry, onRevi
   let msg = 'Keep practicing!';
   let scoreClass = 'low';
   let emoji = '💪';
+  let gradient = 'from-blue-400 to-blue-600';
   if (pct >= 0.9) {
     msg = 'Outstanding performance!';
     scoreClass = 'excellent';
     emoji = '🏆';
+    gradient = 'from-yellow-400 to-orange-500';
   } else if (pct >= 0.7) {
     msg = 'Great job! Keep it up!';
     scoreClass = 'high';
     emoji = '🌟';
+    gradient = 'from-emerald-400 to-emerald-600';
   } else if (pct >= 0.5) {
     msg = 'Good effort! Room for improvement.';
     scoreClass = 'mid';
     emoji = '📈';
+    gradient = 'from-blue-400 to-blue-600';
   }
 
   const em = Math.floor(elapsed / 60);
@@ -763,62 +683,65 @@ const ResultScreen: React.FC<ResultScreenProps> = ({ resultData, onRetry, onRevi
   const circumference = 2 * Math.PI * radius;
   const dashOffset = circumference * (1 - pct);
 
+  const stats = [
+    { label: 'Correct', value: correct, icon: '✅', color: '#10b981' },
+    { label: 'Incorrect', value: wrong, icon: '❌', color: '#ef4444' },
+    { label: 'Unanswered', value: unanswered, icon: '⏭️', color: '#f59e0b' },
+  ];
+
   return (
-    <div className="tp-card tp-result">
-      <div className="tp-result-header">
-        <div className="tp-result-emoji">{emoji}</div>
-        <div className={`tp-score-circle ${scoreClass}`}>
-          <svg viewBox="0 0 140 140">
-            <circle className="tp-score-bg" cx="70" cy="70" r={radius} />
-            <circle
-              className="tp-score-fill"
-              cx="70"
-              cy="70"
-              r={radius}
-              strokeDasharray={circumference}
-              strokeDashoffset={dashOffset}
-            />
-          </svg>
-          <div className="tp-score-big">
-            {correct}<span className="tp-score-denom">/{questions.length}</span>
+    <div className={`tp-container ${animateIn ? 'fade-in' : ''}`}>
+      <div className="tp-card tp-result">
+        <div className="tp-result-header">
+          <div className="tp-result-emoji">{emoji}</div>
+          <h2 className="tp-result-title">Test Complete!</h2>
+          
+          <div className={`tp-score-circle ${scoreClass}`}>
+            <svg viewBox="0 0 140 140">
+              <circle className="tp-score-bg" cx="70" cy="70" r={radius} />
+              <circle
+                className="tp-score-fill"
+                cx="70"
+                cy="70"
+                r={radius}
+                strokeDasharray={circumference}
+                strokeDashoffset={dashOffset}
+              />
+            </svg>
+            <div className="tp-score-big">
+              {correct}<span className="tp-score-denom">/{questions.length}</span>
+            </div>
           </div>
+          
+          <div className="tp-score-label">{msg}</div>
+          <div className={`tp-score-pct ${scoreClass}`}>{pctDisplay}% correct</div>
         </div>
-        <div className="tp-score-label">{msg}</div>
-        <div className="tp-score-pct">{pctDisplay}% correct</div>
-      </div>
 
-      <div className="tp-stat-row">
-        <div className="tp-stat-box correct">
-          <div className="tp-stat-icon">✅</div>
-          <div className="tp-stat-num">{correct}</div>
-          <div className="tp-stat-name">Correct</div>
+        <div className="tp-stat-row">
+          {stats.map((stat) => (
+            <div key={stat.label} className={`tp-stat-box ${stat.label.toLowerCase()}`}>
+              <div className="tp-stat-icon">{stat.icon}</div>
+              <div className="tp-stat-num">{stat.value}</div>
+              <div className="tp-stat-name">{stat.label}</div>
+            </div>
+          ))}
         </div>
-        <div className="tp-stat-box wrong">
-          <div className="tp-stat-icon">❌</div>
-          <div className="tp-stat-num">{wrong}</div>
-          <div className="tp-stat-name">Incorrect</div>
-        </div>
-        <div className="tp-stat-box unanswered">
-          <div className="tp-stat-icon">⏭️</div>
-          <div className="tp-stat-num">{unanswered}</div>
-          <div className="tp-stat-name">Unanswered</div>
-        </div>
-      </div>
 
-      <div className="tp-time-taken">
-        <ClockIcon />
-        <span>Time taken: {em}m {es.toString().padStart(2, '0')}s</span>
-      </div>
+        <div className="tp-time-taken">
+          <i className="pi pi-clock" />
+          <span>Time taken: {em}m {es.toString().padStart(2, '0')}s</span>
+        </div>
 
-      <div className="tp-result-actions">
-        <button className="tp-btn-secondary" onClick={onRetry}>
-          <RetryIcon />
-          <span>Retry</span>
-        </button>
-        <button className="tp-btn-primary" onClick={onReview}>
-          <ListIcon />
-          <span>Review answers</span>
-        </button>
+        <div className="tp-result-actions">
+          <button className="tp-btn-secondary" onClick={onRetry}>
+            <i className="pi pi-refresh" />
+            <span>Retry</span>
+          </button>
+          <button className="tp-btn-primary" onClick={onReview}>
+            <i className="pi pi-list" />
+            <span>Review Answers</span>
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -835,6 +758,20 @@ const ReviewScreen: React.FC<ReviewScreenProps> = ({ resultData, onBack }) => {
   const { questions, answers } = resultData;
   const labels = ['A', 'B', 'C', 'D'];
   const [openItems, setOpenItems] = useState<Set<number>>(new Set());
+  const [animateIn, setAnimateIn] = useState<boolean>(false);
+
+  useEffect(() => {
+    setAnimateIn(true);
+    // Auto-expand incorrect answers
+    const initialOpen = new Set<number>();
+    questions.forEach((q, i) => {
+      const ans = answers[i];
+      if (ans === undefined || ans !== q.correctOption) {
+        initialOpen.add(i);
+      }
+    });
+    setOpenItems(initialOpen);
+  }, []);
 
   const toggleItem = (index: number): void => {
     setOpenItems(prev => {
@@ -859,76 +796,96 @@ const ReviewScreen: React.FC<ReviewScreenProps> = ({ resultData, onBack }) => {
   const summary = getScoreSummary();
 
   return (
-    <div className="tp-card tp-review">
-      <div className="tp-review-header-main">
-        <div>
-          <div className="tp-title">📋 Review answers</div>
-          <div className="tp-review-summary-stats">
-            <span className="tp-review-stat correct">✅ {summary.correct} correct</span>
-            <span className="tp-review-stat wrong">❌ {summary.wrong} incorrect</span>
-            <span className="tp-review-stat unanswered">⏭️ {summary.unanswered} unanswered</span>
+    <div className={`tp-container ${animateIn ? 'fade-in' : ''}`}>
+      <div className="tp-card tp-review">
+        <div className="tp-review-header-main">
+          <div>
+            <h2 className="tp-review-title">
+              <i className="pi pi-list" />
+              Review Answers
+            </h2>
+            <div className="tp-review-summary-stats">
+              <span className="tp-review-stat correct">
+                <i className="pi pi-check-circle" />
+                {summary.correct} correct
+              </span>
+              <span className="tp-review-stat wrong">
+                <i className="pi pi-times-circle" />
+                {summary.wrong} incorrect
+              </span>
+              <span className="tp-review-stat unanswered">
+                <i className="pi pi-circle-off" />
+                {summary.unanswered} unanswered
+              </span>
+            </div>
           </div>
+          <button className="tp-btn-ghost" onClick={onBack}>
+            <i className="pi pi-arrow-left" />
+            <span>Back</span>
+          </button>
         </div>
-        <button className="tp-btn-ghost" onClick={onBack}>
-          <BackIcon />
-          <span>Back</span>
-        </button>
-      </div>
 
-      <div className="tp-review-list">
-        {questions.map((q, i) => {
-          const ans = answers[i];
-          const isAnswered = ans !== undefined;
-          const isCorrect = isAnswered && ans === q.correctOption;
-          const statusClass = !isAnswered ? 'unanswered' : (isCorrect ? 'correct' : 'wrong');
-          const badgeText = !isAnswered ? 'Unanswered' : (isCorrect ? 'Correct' : 'Incorrect');
-          const isOpen = openItems.has(i);
-          const options = [q.optionA, q.optionB, q.optionC, q.optionD].filter(Boolean);
+        <div className="tp-review-list">
+          {questions.map((q, i) => {
+            const ans = answers[i];
+            const isAnswered = ans !== undefined;
+            const isCorrect = isAnswered && ans === q.correctOption;
+            const statusClass = !isAnswered ? 'unanswered' : (isCorrect ? 'correct' : 'wrong');
+            const statusIcon = !isAnswered ? '⏭️' : (isCorrect ? '✅' : '❌');
+            const statusText = !isAnswered ? 'Unanswered' : (isCorrect ? 'Correct' : 'Incorrect');
+            const isOpen = openItems.has(i);
+            const options = [q.optionA, q.optionB, q.optionC, q.optionD].filter(Boolean);
 
-          return (
-            <div 
-              key={q.id} 
-              className={`tp-review-q ${statusClass} ${isOpen ? 'open' : ''}`}
-              onClick={() => toggleItem(i)}
-            >
-              <div className="tp-review-header">
-                <div className="tp-review-title">
-                  <span className="tp-review-qnum">Q{i + 1}.</span>
-                  {q.questionText}
+            return (
+              <div 
+                key={q.id} 
+                className={`tp-review-q ${statusClass} ${isOpen ? 'open' : ''}`}
+              >
+                <div className="tp-review-header" onClick={() => toggleItem(i)}>
+                  <div className="tp-review-title-area">
+                    <span className="tp-review-status">{statusIcon}</span>
+                    <span className="tp-review-qnum">Q{i + 1}.</span>
+                    <span className="tp-review-question">{q.questionText}</span>
+                  </div>
+                  <div className="tp-review-badges">
+                    <span className={`tp-badge ${statusClass}`}>{statusText}</span>
+                    <div className={`tp-review-chevron ${isOpen ? 'open' : ''}`}>
+                      <i className="pi pi-chevron-down" />
+                    </div>
+                  </div>
                 </div>
-                <div className="tp-review-badges">
-                  <span className={`tp-badge ${badgeText === 'Correct' ? 'badge-correct' : badgeText === 'Incorrect' ? 'badge-wrong' : 'badge-unanswered'}`}>
-                    {badgeText}
-                  </span>
-                  <div className="tp-review-chevron">
-                    <ChevronIcon open={isOpen} />
+                
+                <div className="tp-review-body">
+                  <div className="tp-review-meta">
+                    <span><i className="pi pi-tag" />{q.topic || 'N/A'}</span>
+                    <span><i className="pi pi-lightbulb" />{q.concept || 'N/A'}</span>
+                    <span>⭐ {q.difficulty}</span>
+                  </div>
+                  
+                  <div className="tp-review-answers">
+                    <div className={`tp-review-your-answer ${!isAnswered ? 'unanswered' : (isCorrect ? 'correct' : 'wrong')}`}>
+                      <span className="tp-answer-label">Your answer:</span>
+                      <strong>
+                        {isAnswered ? `${labels[ans]}. ${options[ans]}` : 'Not answered'}
+                      </strong>
+                    </div>
+                    <div className="tp-correct-answer">
+                      <span className="tp-answer-label">Correct answer:</span>
+                      <strong>{labels[q.correctOption]}. {options[q.correctOption]}</strong>
+                    </div>
+                  </div>
+                  
+                  <div className="tp-explanation">
+                    <div className="tp-explanation-icon">💡</div>
+                    <div className="tp-explanation-text">
+                      <strong>Explanation:</strong> {q.explanation || 'No explanation provided.'}
+                    </div>
                   </div>
                 </div>
               </div>
-              <div className="tp-review-meta">
-                <span>📚 {q.topic || 'N/A'}</span>
-                <span>•</span>
-                <span>💡 {q.concept || 'N/A'}</span>
-                <span>•</span>
-                <span>★ {q.difficulty}</span>
-              </div>
-              <div className="tp-review-answer">
-                <span className="tp-review-your-answer">
-                  Your answer: <strong>{isAnswered ? `${labels[ans]}. ${options[ans]}` : '—'}</strong>
-                </span>
-                <span className="tp-correct-answer">
-                  Correct: <strong>{labels[q.correctOption]}. {options[q.correctOption]}</strong>
-                </span>
-              </div>
-              <div className="tp-explanation">
-                <div className="tp-explanation-icon">💡</div>
-                <div className="tp-explanation-text">
-                  <strong>Explanation:</strong> {q.explanation || 'No explanation provided.'}
-                </div>
-              </div>
-            </div>
-          );
-        })}
+            );
+          })}
+        </div>
       </div>
     </div>
   );
@@ -1013,7 +970,7 @@ const TestPlayer: React.FC = () => {
   };
 
   return (
-    <div className="test-player">
+    <div className="test-player-wrapper">
       {screen === 'setup' && <SetupScreen onStart={handleStart} />}
       {screen === 'test' && testConfig && <TestScreen config={testConfig} onFinish={handleFinish} />}
       {screen === 'result' && resultData && (

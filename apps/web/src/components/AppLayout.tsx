@@ -19,16 +19,33 @@ interface NavItem {
 }
 
 const navItems: NavItem[] = [
-  { label: 'Dashboard', icon: 'pi pi-home', path: '/dashboard' },
-  { label: 'Practice Quiz', icon: 'pi pi-pencil', path: '/quiz' },
-  { label: 'My Progress', icon: 'pi pi-chart-line', path: '/progress' },
-  { label: 'Leaderboard', icon: 'pi pi-star', path: '/leaderboard' },
-  { label: 'Subscription', icon: 'pi pi-credit-card', path: '/subscription' },
-  // Admin-only
-  { label: 'Bulk Upload', icon: 'pi pi-upload', path: '/admin/bulk-upload', adminOnly: true },
-  { label: 'Question Bank', icon: 'pi pi-database', path: '/admin/questions', adminOnly: true },
-  { label: 'View Results', icon: 'pi pi-chart-bar', path: '/admin/results', adminOnly: true },
-  { label: 'Manage Users', icon: 'pi pi-users', path: '/admin/users', adminOnly: true },
+  // ── Common (both Admin & User) ──
+ 
+
+  // ── User-only ──
+  { label: 'Mock Tests', icon: 'pi pi-file', path: '/app/mock-tests',adminOnly: false  },
+  { label: 'Quiz Library', icon: 'pi pi-book', path: '/app/quizzes', adminOnly: false },
+  { label: 'My Progress', icon: 'pi pi-chart-line', path: '/app/progress', adminOnly: false },  
+  { label: 'Bookmarks', icon: 'pi pi-bookmark', path: '/app/bookmarks',adminOnly: false  },
+  { label: 'Leaderboard', icon: 'pi pi-star', path: '/app/leaderboard',adminOnly: false  },
+  { label: 'Subscription', icon: 'pi pi-credit-card', path: '/app/subscription',adminOnly: false  },
+  { label: 'Profile & Settings', icon: 'pi pi-user', path: '/app/profile' },
+  { label: 'Articles', icon: 'pi pi-book', path: '/app/article', adminOnly: false },
+
+  
+
+  // ── Admin-only ──
+   { label: 'Dashboard', icon: 'pi pi-home', path: '/app/dashboard', adminOnly: true },
+  { label: 'Bulk Upload', icon: 'pi pi-upload', path: '/app/admin/bulk-upload', adminOnly: true },
+  // { label: 'Question Bank', icon: 'pi pi-database', path: '/app/admin/questions', adminOnly: true },
+  { label: 'Image Upload', icon: 'pi pi-image', path: '/app/admin/image-upload', adminOnly: true },
+  { label: 'Test Builder', icon: 'pi pi-wrench', path: '/app/admin/test-builder', adminOnly: true },
+  // { label: 'Results', icon: 'pi pi-chart-bar', path: '/app/admin/results', adminOnly: true },
+  { label: 'Manage Users', icon: 'pi pi-users', path: '/app/admin/users', adminOnly: true },
+  // { label: 'Content Moderation', icon: 'pi pi-shield', path: '/app/admin/moderation', adminOnly: true },
+  { label: 'Articles', icon: 'pi pi-book', path: '/app/admin/article', adminOnly: true },
+  
+  { label: 'Settings', icon: 'pi pi-cog', path: '/app/admin/settings', adminOnly: true },
 ];
 
 const AppLayout: React.FC = () => {
@@ -38,9 +55,14 @@ const AppLayout: React.FC = () => {
   const [sidebarVisible, setSidebarVisible] = useState(false);
   const menuRef = React.useRef<Menu>(null);
 
-  const isAdmin = user?.role === 'Admin';
+  const isAdmin = user?.role.toLowerCase() ===  'admin';
 
-  const filteredNavItems = navItems.filter((item) => !item.adminOnly || isAdmin);
+  const filteredNavItems = navItems.filter((item) => {
+  if (item.adminOnly) return isAdmin;
+  // Optional: hide pure user items from admin if you want a cleaner admin menu
+  else return !isAdmin;
+  
+});
 
   const userMenuItems = [
     {
@@ -67,7 +89,7 @@ const AppLayout: React.FC = () => {
   const NavLinks: React.FC = () => {
     const userItems = filteredNavItems.filter((item) => !item.adminOnly);
     const adminItems = filteredNavItems.filter((item) => item.adminOnly);
-
+debugger;
     return (
       <nav className="nav-links">
         <ul>
@@ -121,14 +143,14 @@ const AppLayout: React.FC = () => {
       </div>
 
       <div className="sidebar-user-card">
-        <Avatar
-          label={`${user?.firstName?.[0]}${user?.lastName?.[0]}`}
+        {/* <Avatar
+          label={`${user?.name}`}
           shape="circle"
           size="large"
           className="user-avatar"
-        />
+        /> */}
         <div className="user-info">
-          <p className="user-name">{`${user?.firstName} ${user?.lastName}`}</p>
+          <p className="user-name">{`${user?.name}`}</p>
           <span className={`role-badge ${isAdmin ? 'admin' : 'user'}`}>
             {isAdmin ? 'Admin' : 'Student'}
           </span>
@@ -140,7 +162,7 @@ const AppLayout: React.FC = () => {
           <div className="quota-header">
             <span>Questions Used</span>
             <span className="quota-count">
-              {user.questionsUsedThisMonth}/{user.totalQuestionsAllowed}
+              {/* {user.questionsUsedThisMonth}/{user.totalQuestionsAllowed} */}
             </span>
           </div>
           <div className="quota-bar">
@@ -148,7 +170,7 @@ const AppLayout: React.FC = () => {
               className="quota-fill"
               style={{
                 width: `${Math.min(
-                  (user.questionsUsedThisMonth / user.totalQuestionsAllowed) * 100,
+                  // (user.questionsUsedThisMonth / user.totalQuestionsAllowed) * 100,
                   100
                 )}%`,
               }}

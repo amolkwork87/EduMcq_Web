@@ -5,7 +5,7 @@ import { ProgressSpinner } from 'primereact/progressspinner';
 
 interface ProtectedRouteProps {
   children: ReactNode;
-  requiredRole?: 'Admin' | 'User';
+  requiredRole?: 'admin' | 'user' | 'student';
   fallback?: React.ReactNode;
 }
 
@@ -23,13 +23,13 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
 
   // Redirect to login if not authenticated
   if (!isAuthenticated || !user) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to="/" replace />;
   }
 
-  // Check role-based access
-  if (requiredRole && user.role !== requiredRole) {
-    return <Navigate to="/unauthorized" replace />;
-  }
+  // // Check role-based access
+  // if (requiredRole && user.role !== requiredRole) {
+  //   return <Navigate to="/unauthorized" replace />;
+  // }
 
   return <>{children}</>;
 };

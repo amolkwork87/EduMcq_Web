@@ -8,11 +8,13 @@ import { ProgressBar } from 'primereact/progressbar';
 import { Message } from 'primereact/message';
 import { Toast } from 'primereact/toast';
 import { Divider } from 'primereact/divider';
-import { Steps } from 'primereact/steps';
 import { Dialog } from 'primereact/dialog';
 import { Chip } from 'primereact/chip';
 import { Tooltip } from 'primereact/tooltip';
 import { Paginator } from 'primereact/paginator';
+import { TabView, TabPanel } from 'primereact/tabview';
+import { Badge } from 'primereact/badge';
+import { Avatar } from 'primereact/avatar';
 import { bulkUploadService, type UploadFormat } from '../../services/bulkUploadService';
 import type { BulkUploadResponse, UploadJobStatus, ParsedQuestionRow } from '../../models/types';
 import '../../styles/BulkUpload.css';
@@ -36,16 +38,39 @@ const DIFFICULTY_MAP: Record<number, { label: string; severity: 'success' | 'war
 
 const PAGE_SIZE = 100;
 
+// ===================== UPLOAD HISTORY TYPES =====================
+interface UploadHistoryItem {
+  id: string;
+  fileName: string;
+  uploadDate: string;
+  totalQuestions: number;
+  successCount: number;
+  failureCount: number;
+  status: 'Completed' | 'Partial' | 'Failed';
+  uploadedBy: string;
+  fileSize: string;
+  failedQuestions?: FailedQuestion[];
+}
+
+interface FailedQuestion {
+  row: number;
+  questionText: string;
+  error: string;
+  field?: string;
+}
+
+// ===================== MAIN COMPONENT =====================
 const BulkUploadPage: React.FC = () => {
   const toast = useRef<Toast>(null);
 
+  // Upload state
   const [phase, setPhase] = useState<Phase>('select');
   const [activeStep, setActiveStep] = useState(0);
   const [format] = useState<UploadFormat>('TEXT_TEXT');
   const [dragOver, setDragOver] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   
-  // Optimized state for large datasets
+  // Data state
   const [allParsedRows, setAllParsedRows] = useState<ParsedQuestionRow[]>([]);
   const [displayRows, setDisplayRows] = useState<ParsedQuestionRow[]>([]);
   const [parseErrors, setParseErrors] = useState<{ row: number; message: string }[]>([]);
@@ -68,47 +93,125 @@ const BulkUploadPage: React.FC = () => {
   const [selectedRow, setSelectedRow] = useState<ParsedQuestionRow | null>(null);
   const [detailDialogVisible, setDetailDialogVisible] = useState(false);
 
+  // ===================== UPLOAD HISTORY STATE =====================
+  const [uploadHistory, setUploadHistory] = useState<UploadHistoryItem[]>([]);
+  const [historyDialogVisible, setHistoryDialogVisible] = useState(false);
+  const [selectedHistoryItem, setSelectedHistoryItem] = useState<UploadHistoryItem | null>(null);
+  const [failedQuestionsDialogVisible, setFailedQuestionsDialogVisible] = useState(false);
+  const [failedQuestionsData, setFailedQuestionsData] = useState<FailedQuestion[]>([]);
+
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-
-// Add this helper at the top of BulkUploadPage.tsx
-const getImageUrl = (value: any): string => {
-  if (!value) return '';
-  
-  // If it's a string, return it
-  if (typeof value === 'string') return value;
-  
-  // If it's an ExcelJS cell value object
-  if (typeof value === 'object') {
-    // Check for text property
-    if (value.text) return String(value.text).trim();
-    // Check for richText
-    if (value.richText && Array.isArray(value.richText)) {
-      return value.richText.map((item: any) => item.text || '').join('');
+  // ===================== HELPERS =====================
+  const getImageUrl = (value: any): string => {
+    if (!value) return '';
+    if (typeof value === 'string') return value;
+    if (typeof value === 'object') {
+      if (value.text) return String(value.text).trim();
+      if (value.richText && Array.isArray(value.richText)) {
+        return value.richText.map((item: any) => item.text || '').join('');
+      }
+      if (value.result) return String(value.result).trim();
+      if (value.hyperlink) return String(value.hyperlink).trim();
     }
-    // Check for result property
-    if (value.result) return String(value.result).trim();
-    // Check for hyperlink
-    if (value.hyperlink) return String(value.hyperlink).trim();
-  }
-  
-  // Fallback: convert to string and hope for the best
-  return String(value).trim();
-};
+    return String(value).trim();
+  };
 
-// Also add helper for safely getting text
-const getSafeText = (value: any): string => {
-  if (!value) return '';
-  if (typeof value === 'string') return value;
-  if (typeof value === 'object') {
-    if (value.text) return String(value.text).trim();
-    if (value.richText && Array.isArray(value.richText)) {
-      return value.richText.map((item: any) => item.text || '').join('');
+  const getSafeText = (value: any): string => {
+    if (!value) return '';
+    if (typeof value === 'string') return value;
+    if (typeof value === 'object') {
+      if (value.text) return String(value.text).trim();
+      if (value.richText && Array.isArray(value.richText)) {
+        return value.richText.map((item: any) => item.text || '').join('');
+      }
+      if (value.result) return String(value.result).trim();
     }
-    if (value.result) return String(value.result).trim();
-  }
-  return String(value).trim();
-};
+    return String(value).trim();
+  };
+
+  // ===================== LOAD MOCK HISTORY =====================
+  useEffect(() => {
+    // Mock upload history data
+    const mockHistory: UploadHistoryItem[] = [
+      {
+        id: '1',
+        fileName: 'JEE_Physics_Chapter5.xlsx',
+        uploadDate: '2026-08-17 14:30',
+        totalQuestions: 120,
+        successCount: 115,
+        failureCount: 5,
+        status: 'Partial',
+        uploadedBy: 'Admin',
+        fileSize: '245 KB',
+        failedQuestions: [
+          { row: 23, questionText: 'A particle moves with constant acceleration...', error: 'Duplicate question found', field: 'questionText' },
+          { row: 45, questionText: 'What is the value of g at the center of earth?', error: 'Invalid option format', field: 'optionB' },
+          { row: 67, questionText: 'The work done by friction is always...', error: 'Missing correct option', field: 'correctOption' },
+          { row: 89, questionText: 'In SHM, the acceleration is maximum at...', error: 'Duplicate question found', field: 'questionText' },
+          { row: 102, questionText: 'The SI unit of power is...', error: 'Invalid difficulty level', field: 'difficulty' },
+        ],
+      },
+      {
+        id: '2',
+        fileName: 'NEET_Biology_Set3.xlsx',
+        uploadDate: '2026-08-16 09:15',
+        totalQuestions: 85,
+        successCount: 85,
+        failureCount: 0,
+        status: 'Completed',
+        uploadedBy: 'Admin',
+        fileSize: '180 KB',
+        failedQuestions: [],
+      },
+      {
+        id: '3',
+        fileName: 'Olympiad_Math_L2.xlsx',
+        uploadDate: '2026-08-15 16:45',
+        totalQuestions: 60,
+        successCount: 52,
+        failureCount: 8,
+        status: 'Partial',
+        uploadedBy: 'Admin',
+        fileSize: '156 KB',
+        failedQuestions: [
+          { row: 12, questionText: 'If x² + y² = 25 and x + y = 7, find xy...', error: 'Invalid option values', field: 'optionC' },
+          { row: 34, questionText: 'The sum of first n natural numbers is...', error: 'Missing question text', field: 'questionText' },
+          { row: 56, questionText: 'What is the probability of getting a sum of 7...', error: 'Duplicate question found', field: 'questionText' },
+        ],
+      },
+      {
+        id: '4',
+        fileName: 'CBSE_Chemistry_Class12.xlsx',
+        uploadDate: '2026-08-14 11:20',
+        totalQuestions: 95,
+        successCount: 95,
+        failureCount: 0,
+        status: 'Completed',
+        uploadedBy: 'Admin',
+        fileSize: '210 KB',
+        failedQuestions: [],
+      },
+      {
+        id: '5',
+        fileName: 'JEE_Advanced_Math_Set2.xlsx',
+        uploadDate: '2026-08-13 13:00',
+        totalQuestions: 150,
+        successCount: 142,
+        failureCount: 8,
+        status: 'Partial',
+        uploadedBy: 'Admin',
+        fileSize: '320 KB',
+        failedQuestions: [
+          { row: 15, questionText: 'Find the derivative of e^x sin x...', error: 'Invalid option format', field: 'optionA' },
+          { row: 38, questionText: 'The area under the curve y = x² from 0 to 2...', error: 'Missing correct option', field: 'correctOption' },
+          { row: 62, questionText: 'The number of ways to arrange 5 books...', error: 'Duplicate question found', field: 'questionText' },
+          { row: 91, questionText: 'The roots of the equation x² - 5x + 6 = 0...', error: 'Invalid difficulty level', field: 'difficulty' },
+        ],
+      },
+    ];
+    setUploadHistory(mockHistory);
+  }, []);
 
   // Update current page when data or pagination changes
   useEffect(() => {
@@ -117,12 +220,11 @@ const getSafeText = (value: any): string => {
     setCurrentPageRows(allParsedRows.slice(start, end));
   }, [allParsedRows, first, rowsPerPage]);
 
-  // Also update display rows for the DataTable
   useEffect(() => {
     setDisplayRows(currentPageRows);
   }, [currentPageRows]);
 
-  /* ── File handling with chunked parsing ── */
+  // ===================== FILE HANDLING =====================
   const handleFiles = useCallback(
     async (files: FileList | null) => {
       if (!files || files.length === 0) return;
@@ -151,16 +253,12 @@ const getSafeText = (value: any): string => {
           }
         );
 
-        // Set all rows
         setAllParsedRows(result.rows);
-        
-        // Set first page
         const initialRows = result.rows.slice(0, PAGE_SIZE);
         setDisplayRows(initialRows);
         setCurrentPageRows(initialRows);
         setParseErrors(result.errors);
 
-        // Detect duplicates in background
         setTimeout(async () => {
           try {
             const { duplicateHashes: dupes } = await bulkUploadService.detectDuplicatesBatch(result.rows);
@@ -228,13 +326,13 @@ const getSafeText = (value: any): string => {
     handleFiles(e.dataTransfer.files);
   };
 
-  /* ── Pagination ── */
+  // ===================== PAGINATION =====================
   const onPageChange = (event: any) => {
     setFirst(event.first);
     setRowsPerPage(event.rows);
   };
 
-  /* ── Submit upload in batches ── */
+  // ===================== SUBMIT UPLOAD =====================
   const handleSubmit = async () => {
     if (allParsedRows.length === 0) return;
 
@@ -259,7 +357,27 @@ const getSafeText = (value: any): string => {
       setUploadProgress(100);
       setPhase('done');
       setActiveStep(2);
-      
+
+      // Add to upload history
+      const newHistoryItem: UploadHistoryItem = {
+        id: Date.now().toString(),
+        fileName: selectedFile?.name || 'Unknown',
+        uploadDate: new Date().toLocaleString(),
+        totalQuestions: result.totalProcessed || allParsedRows.length,
+        successCount: result.successCount || 0,
+        failureCount: result.failureCount || 0,
+        status: result.failureCount === 0 ? 'Completed' : 'Partial',
+        uploadedBy: 'Admin',
+        fileSize: selectedFile ? `${(selectedFile.size / 1024).toFixed(1)} KB` : 'Unknown',
+        failedQuestions: result.failedQuestions?.map(fq => ({
+          row: fq.row,
+          questionText: fq.questionText || `Question ${fq.row}`,
+          error: fq.error || 'Unknown error',
+          field: fq.field || 'general',
+        })) || [],
+      };
+      setUploadHistory(prev => [newHistoryItem, ...prev]);
+
       toast.current?.show({
         severity: result.failureCount === 0 ? 'success' : 'warn',
         summary: result.failureCount === 0 ? 'Upload Complete' : 'Partial Upload',
@@ -280,7 +398,7 @@ const getSafeText = (value: any): string => {
     }
   };
 
-  /* ── Reset ── */
+  // ===================== RESET =====================
   const handleReset = () => {
     bulkUploadService.cancel();
     setPhase('select');
@@ -301,163 +419,111 @@ const getSafeText = (value: any): string => {
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
-  /* ── View Detail ── */
+  // ===================== VIEW DETAIL =====================
   const viewDetail = (row: ParsedQuestionRow) => {
     setSelectedRow(row);
     setDetailDialogVisible(true);
   };
 
-  /* ── Table column templates ── */
+  // ===================== VIEW HISTORY =====================
+  const viewHistory = () => {
+    setHistoryDialogVisible(true);
+  };
+
+  const viewFailedQuestions = (item: UploadHistoryItem) => {
+    if (item.failedQuestions && item.failedQuestions.length > 0) {
+      setFailedQuestionsData(item.failedQuestions);
+      setSelectedHistoryItem(item);
+      setFailedQuestionsDialogVisible(true);
+    } else {
+      toast.current?.show({
+        severity: 'info',
+        summary: 'No Failures',
+        detail: 'All questions were uploaded successfully',
+        life: 3000,
+      });
+    }
+  };
+
+  // ===================== TABLE COLUMN TEMPLATES =====================
   const difficultyTemplate = (row: ParsedQuestionRow) => {
     const diff = DIFFICULTY_MAP[row.difficulty] || { label: 'Unknown', severity: 'warning' };
     return <Tag value={diff.label} severity={diff.severity} />;
   };
 
   const questionTextTemplate = (row: ParsedQuestionRow) => {
-  // Safely get question text
-  const getSafeText = (value: any): string => {
-    if (!value) return '';
-    if (typeof value === 'string') return value;
-    if (typeof value === 'object') {
-      if (value.text) return String(value.text).trim();
-      if (value.richText && Array.isArray(value.richText)) {
-        return value.richText.map((item: any) => item.text || '').join('');
-      }
-      if (value.result) return String(value.result).trim();
-    }
-    return String(value).trim();
-  };
-
-  const getImageUrl = (value: any): string => {
-    if (!value) return '';
-    if (typeof value === 'string') return value;
-    if (typeof value === 'object') {
-      if (value.text) return String(value.text).trim();
-      if (value.richText && Array.isArray(value.richText)) {
-        return value.richText.map((item: any) => item.text || '').join('');
-      }
-      if (value.result) return String(value.result).trim();
-    }
-    return String(value).trim();
-  };
-
-  const text = getSafeText(row.questionText) || '[Image-based question]';
-  const imageUrl = getImageUrl(row.questionImageUrl);
-  
-  return (
-    <div className="question-cell">
-      {imageUrl && (
-        <img 
-          src={imageUrl} 
-          alt="Question diagram" 
-          className="question-thumbnail"
-          onError={(e) => {
-            (e.target as HTMLImageElement).style.display = 'none';
-          }}
+    const text = getSafeText(row.questionText) || '[Image-based question]';
+    const imageUrl = getImageUrl(row.questionImageUrl);
+    
+    return (
+      <div className="question-cell">
+        {imageUrl && (
+          <img 
+            src={imageUrl} 
+            alt="Question diagram" 
+            className="question-thumbnail"
+            onError={(e) => {
+              (e.target as HTMLImageElement).style.display = 'none';
+            }}
+          />
+        )}
+        <LatexRenderer 
+          content={text} 
+          maxLength={80}
+          className="question-latex"
         />
-      )}
-      <LatexRenderer 
-        content={text} 
-        maxLength={80}
-        className="question-latex"
-      />
-    </div>
-  );
-};
+      </div>
+    );
+  };
 
   const choicesTemplate = (row: ParsedQuestionRow) => {
-  // Use the helper functions to safely get values
-  const getImageUrl = (value: any): string => {
-    if (!value) return '';
-    if (typeof value === 'string') return value;
-    if (typeof value === 'object') {
-      if (value.text) return String(value.text).trim();
-      if (value.richText && Array.isArray(value.richText)) {
-        return value.richText.map((item: any) => item.text || '').join('');
-      }
-      if (value.result) return String(value.result).trim();
-    }
-    return String(value).trim();
+    const options = [
+      { label: 'A', text: getSafeText(row.optionA_Text), image: getImageUrl(row.optionA_ImageUrl) },
+      { label: 'B', text: getSafeText(row.optionB_Text), image: getImageUrl(row.optionB_ImageUrl) },
+      { label: 'C', text: getSafeText(row.optionC_Text), image: getImageUrl(row.optionC_ImageUrl) },
+      { label: 'D', text: getSafeText(row.optionD_Text), image: getImageUrl(row.optionD_ImageUrl) },
+    ];
+
+    return (
+      <div className="choices-preview">
+        {options.map((opt) => {
+          const isCorrect = opt.label === row.correctOption;
+          const isImageOption = opt.image && opt.image.length > 0;
+          const displayText = isImageOption ? '[Image]' : (opt.text || '');
+          const shortText = displayText.length > 25 ? displayText.substring(0, 25) + '…' : displayText;
+          
+          return (
+            <div key={opt.label} className={`choice-item ${isCorrect ? 'correct' : ''}`}>
+              <span className="choice-label">{opt.label}.</span>
+              {isImageOption ? (
+                <img 
+                  src={opt.image} 
+                  alt={`Option ${opt.label}`} 
+                  className="choice-image"
+                  onError={(e) => {
+                    (e.target as HTMLImageElement).style.display = 'none';
+                    const parent = (e.target as HTMLImageElement).parentElement;
+                    if (parent) {
+                      const fallback = document.createElement('span');
+                      fallback.textContent = '[Image URL]';
+                      fallback.className = 'choice-image-fallback';
+                      parent.appendChild(fallback);
+                    }
+                  }}
+                />
+              ) : (
+                <LatexRenderer 
+                  content={opt.text || ''} 
+                  maxLength={25}
+                />
+              )}
+              {isCorrect && <i className="pi pi-check correct-icon" />}
+            </div>
+          );
+        })}
+      </div>
+    );
   };
-
-  const getSafeText = (value: any): string => {
-    if (!value) return '';
-    if (typeof value === 'string') return value;
-    if (typeof value === 'object') {
-      if (value.text) return String(value.text).trim();
-      if (value.richText && Array.isArray(value.richText)) {
-        return value.richText.map((item: any) => item.text || '').join('');
-      }
-      if (value.result) return String(value.result).trim();
-    }
-    return String(value).trim();
-  };
-
-  const options = [
-    { 
-      label: 'A', 
-      text: getSafeText(row.optionA_Text), 
-      image: getImageUrl(row.optionA_ImageUrl) 
-    },
-    { 
-      label: 'B', 
-      text: getSafeText(row.optionB_Text), 
-      image: getImageUrl(row.optionB_ImageUrl) 
-    },
-    { 
-      label: 'C', 
-      text: getSafeText(row.optionC_Text), 
-      image: getImageUrl(row.optionC_ImageUrl) 
-    },
-    { 
-      label: 'D', 
-      text: getSafeText(row.optionD_Text), 
-      image: getImageUrl(row.optionD_ImageUrl) 
-    },
-  ];
-
-  return (
-    <div className="choices-preview">
-      {options.map((opt) => {
-        const isCorrect = opt.label === row.correctOption;
-        // Check if this is an image option
-        const isImageOption = opt.image && opt.image.length > 0;
-        const displayText = isImageOption ? '[Image]' : (opt.text || '');
-        const shortText = displayText.length > 25 ? displayText.substring(0, 25) + '…' : displayText;
-        
-        return (
-          <div key={opt.label} className={`choice-item ${isCorrect ? 'correct' : ''}`}>
-            <span className="choice-label">{opt.label}.</span>
-            {isImageOption ? (
-              <img 
-                src={opt.image} 
-                alt={`Option ${opt.label}`} 
-                className="choice-image"
-                onError={(e) => {
-                  // Fallback if image fails to load
-                  (e.target as HTMLImageElement).style.display = 'none';
-                  const parent = (e.target as HTMLImageElement).parentElement;
-                  if (parent) {
-                    const fallback = document.createElement('span');
-                    fallback.textContent = '[Image URL]';
-                    fallback.className = 'choice-image-fallback';
-                    parent.appendChild(fallback);
-                  }
-                }}
-              />
-            ) : (
-              <LatexRenderer 
-                content={opt.text || ''} 
-                maxLength={25}
-              />
-            )}
-            {isCorrect && <i className="pi pi-check correct-icon" />}
-          </div>
-        );
-      })}
-    </div>
-  );
-};
 
   const hierarchyTemplate = (row: ParsedQuestionRow) => {
     return (
@@ -484,16 +550,90 @@ const getSafeText = (value: any): string => {
     );
   };
 
-  /* ── Detail Dialog ── */
+  // ===================== HISTORY TABLE COLUMNS =====================
+  const historyStatusTemplate = (row: UploadHistoryItem) => {
+    const statusMap = {
+      'Completed': { severity: 'success', icon: 'pi pi-check-circle' },
+      'Partial': { severity: 'warning', icon: 'pi pi-exclamation-triangle' },
+      'Failed': { severity: 'danger', icon: 'pi pi-times-circle' },
+    };
+    const status = statusMap[row.status] || statusMap['Completed'];
+    return (
+      <Tag 
+        value={row.status} 
+        severity={status.severity as any}
+        icon={status.icon}
+        className="history-status-tag"
+      />
+    );
+  };
+
+  const historyActionsTemplate = (row: UploadHistoryItem) => {
+    return (
+      <div className="history-actions">
+        {row.failureCount > 0 && (
+          <Button
+            icon="pi pi-exclamation-triangle"
+            severity="danger"
+            text
+            rounded
+            size="small"
+            onClick={() => viewFailedQuestions(row)}
+            tooltip="View failed questions"
+            tooltipOptions={{ position: 'top' }}
+            className="history-failed-btn"
+          />
+        )}
+        <Button
+          icon="pi pi-eye"
+          text
+          rounded
+          size="small"
+          onClick={() => viewHistoryDetail(row)}
+          tooltip="View details"
+          tooltipOptions={{ position: 'top' }}
+        />
+      </div>
+    );
+  };
+
+  const viewHistoryDetail = (item: UploadHistoryItem) => {
+    setSelectedHistoryItem(item);
+    // Show a quick summary toast
+    toast.current?.show({
+      severity: item.failureCount === 0 ? 'success' : 'warning',
+      summary: `${item.fileName}`,
+      detail: `${item.successCount} added, ${item.failureCount} failed`,
+      life: 4000,
+    });
+  };
+
+  const failedQuestionErrorTemplate = (row: FailedQuestion) => {
+    return (
+      <div className="failed-error-cell">
+        <span className="error-message">{row.error}</span>
+        {row.field && (
+          <Tag 
+            value={row.field} 
+            severity="info" 
+            className="failed-field-tag"
+            style={{ fontSize: '0.65rem', padding: '0.1rem 0.5rem' }}
+          />
+        )}
+      </div>
+    );
+  };
+
+  // ===================== DETAIL DIALOG =====================
   const renderDetailDialog = () => {
     if (!selectedRow) return null;
 
     const options = [
-  { label: 'A', text: getSafeText(selectedRow.optionA_Text), image: getImageUrl(selectedRow.optionA_ImageUrl) },
-  { label: 'B', text: getSafeText(selectedRow.optionB_Text), image: getImageUrl(selectedRow.optionB_ImageUrl) },
-  { label: 'C', text: getSafeText(selectedRow.optionC_Text), image: getImageUrl(selectedRow.optionC_ImageUrl) },
-  { label: 'D', text: getSafeText(selectedRow.optionD_Text), image: getImageUrl(selectedRow.optionD_ImageUrl) },
-];
+      { label: 'A', text: getSafeText(selectedRow.optionA_Text), image: getImageUrl(selectedRow.optionA_ImageUrl) },
+      { label: 'B', text: getSafeText(selectedRow.optionB_Text), image: getImageUrl(selectedRow.optionB_ImageUrl) },
+      { label: 'C', text: getSafeText(selectedRow.optionC_Text), image: getImageUrl(selectedRow.optionC_ImageUrl) },
+      { label: 'D', text: getSafeText(selectedRow.optionD_Text), image: getImageUrl(selectedRow.optionD_ImageUrl) },
+    ];
 
     return (
       <Dialog
@@ -581,23 +721,201 @@ const getSafeText = (value: any): string => {
     );
   };
 
-  /* ── Render ── */
+  // ===================== FAILED QUESTIONS DIALOG =====================
+  const renderFailedQuestionsDialog = () => {
+    return (
+      <Dialog
+        header="Failed Questions"
+        visible={failedQuestionsDialogVisible}
+        style={{ width: '800px', maxWidth: '95vw' }}
+        onHide={() => setFailedQuestionsDialogVisible(false)}
+        className="failed-questions-dialog"
+      >
+        {selectedHistoryItem && (
+          <div className="failed-questions-header">
+            <div className="failed-summary">
+              <div className="failed-summary-item">
+                <span className="failed-summary-label">File:</span>
+                <span className="failed-summary-value">{selectedHistoryItem.fileName}</span>
+              </div>
+              <div className="failed-summary-item">
+                <span className="failed-summary-label">Total:</span>
+                <span className="failed-summary-value">{selectedHistoryItem.totalQuestions}</span>
+              </div>
+              <div className="failed-summary-item">
+                <span className="failed-summary-label success">Success:</span>
+                <span className="failed-summary-value success">{selectedHistoryItem.successCount}</span>
+              </div>
+              <div className="failed-summary-item">
+                <span className="failed-summary-label error">Failed:</span>
+                <span className="failed-summary-value error">{selectedHistoryItem.failureCount}</span>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {failedQuestionsData.length > 0 ? (
+          <DataTable 
+            value={failedQuestionsData} 
+            size="small" 
+            stripedRows
+            className="failed-questions-table"
+            scrollable
+            scrollHeight="400px"
+          >
+            <Column field="row" header="Row" style={{ width: '70px' }} />
+            <Column 
+              field="questionText" 
+              header="Question" 
+              style={{ minWidth: '250px' }}
+              body={(row) => (
+                <div className="failed-question-text">
+                  <LatexRenderer content={row.questionText} maxLength={100} />
+                </div>
+              )}
+            />
+            <Column 
+              header="Error" 
+              body={failedQuestionErrorTemplate}
+              style={{ minWidth: '200px' }}
+            />
+          </DataTable>
+        ) : (
+          <div className="no-failures">
+            <i className="pi pi-check-circle" />
+            <p>No failed questions. All uploaded successfully!</p>
+          </div>
+        )}
+
+        <div className="failed-questions-actions">
+          <Button
+            label="Close"
+            icon="pi pi-times"
+            onClick={() => setFailedQuestionsDialogVisible(false)}
+            className="p-button-text"
+          />
+        </div>
+      </Dialog>
+    );
+  };
+
+  // ===================== HISTORY DIALOG =====================
+  const renderHistoryDialog = () => {
+    return (
+      <Dialog
+        header="Upload History"
+        visible={historyDialogVisible}
+        style={{ width: '900px', maxWidth: '95vw' }}
+        onHide={() => setHistoryDialogVisible(false)}
+        className="history-dialog"
+      >
+        <div className="history-stats-summary">
+          <div className="history-stat">
+            <span className="history-stat-label">Total Uploads</span>
+            <span className="history-stat-value">{uploadHistory.length}</span>
+          </div>
+          <div className="history-stat">
+            <span className="history-stat-label">Questions Added</span>
+            <span className="history-stat-value">{uploadHistory.reduce((acc, h) => acc + h.successCount, 0)}</span>
+          </div>
+          <div className="history-stat">
+            <span className="history-stat-label">Failed Questions</span>
+            <span className="history-stat-value error">{uploadHistory.reduce((acc, h) => acc + h.failureCount, 0)}</span>
+          </div>
+          <div className="history-stat">
+            <span className="history-stat-label">Success Rate</span>
+            <span className="history-stat-value">
+              {Math.round((uploadHistory.reduce((acc, h) => acc + h.successCount, 0) / 
+                Math.max(uploadHistory.reduce((acc, h) => acc + h.totalQuestions, 0), 1)) * 100)}%
+            </span>
+          </div>
+        </div>
+
+        <DataTable 
+          value={uploadHistory} 
+          size="small" 
+          stripedRows
+          className="history-table"
+          scrollable
+          scrollHeight="400px"
+        >
+          <Column 
+            field="fileName" 
+            header="File" 
+            style={{ minWidth: '180px' }}
+            body={(row) => (
+              <div className="history-file-cell">
+                <i className="pi pi-file-excel" style={{ color: '#217346', marginRight: '0.5rem' }} />
+                <span className="history-file-name">{row.fileName}</span>
+              </div>
+            )}
+          />
+          <Column field="uploadDate" header="Upload Date" style={{ width: '160px' }} />
+          <Column field="totalQuestions" header="Total" style={{ width: '70px' }} />
+          <Column 
+            field="successCount" 
+            header="Success" 
+            style={{ width: '80px' }}
+            body={(row) => <span className="text-green-500 font-bold">{row.successCount}</span>}
+          />
+          <Column 
+            field="failureCount" 
+            header="Failed" 
+            style={{ width: '80px' }}
+            body={(row) => <span className={`${row.failureCount > 0 ? 'text-red-500 font-bold' : 'text-gray-400'}`}>{row.failureCount}</span>}
+          />
+          <Column header="Status" body={historyStatusTemplate} style={{ width: '120px' }} />
+          <Column 
+            field="uploadedBy" 
+            header="Uploaded By" 
+            style={{ width: '100px' }}
+            body={(row) => (
+              <div className="history-uploader">
+                <Avatar label={row.uploadedBy[0]} size="small" shape="circle" className="history-avatar" />
+                <span>{row.uploadedBy}</span>
+              </div>
+            )}
+          />
+          <Column header="Actions" body={historyActionsTemplate} style={{ width: '100px' }} />
+        </DataTable>
+      </Dialog>
+    );
+  };
+
+  // ===================== RENDER =====================
   return (
     <div className="bulk-upload-page">
       <Toast ref={toast} />
       <Tooltip target=".choice-chip" />
 
+      {/* ========== HEADER ========== */}
       <div className="bulk-header">
         <div>
-          <h2>Bulk Question Upload</h2>
+          <div className="bulk-header-title">
+            <h2>Bulk Question Upload</h2>
+            <Badge 
+              value={`${uploadHistory.length} uploads`} 
+              severity="info" 
+              className="upload-badge"
+            />
+          </div>
           <p>Import up to 10,000 questions from Excel</p>
         </div>
-        <Button
-          label="Download Template"
-          icon="pi pi-download"
-          outlined
-          onClick={() => bulkUploadService.downloadTemplate(format)}
-        />
+        <div className="bulk-header-actions">
+          <Button
+            label="Upload History"
+            icon="pi pi-clock"
+            outlined
+            onClick={viewHistory}
+            className="history-btn"
+          />
+          <Button
+            label="Download Template"
+            icon="pi pi-download"
+            outlined
+            onClick={() => bulkUploadService.downloadTemplate(format)}
+          />
+        </div>
       </div>
 
       {/* ── Upload Section with Steps ── */}
@@ -907,6 +1225,12 @@ const getSafeText = (value: any): string => {
 
       {/* Detail Dialog */}
       {renderDetailDialog()}
+
+      {/* History Dialog */}
+      {renderHistoryDialog()}
+
+      {/* Failed Questions Dialog */}
+      {renderFailedQuestionsDialog()}
     </div>
   );
 };

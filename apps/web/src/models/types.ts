@@ -31,7 +31,7 @@ export interface UserDto {
   name: string;
   firstName?: string;
   lastName?: string;
-  role: 'Admin' | 'User' | 'Student' | 'Educator';
+  role: 'admin' | 'user' | 'student' | 'educator';
   avatarUrl?: string;
   isPhoneVerified: boolean;
   isEmailVerified: boolean;
@@ -43,6 +43,9 @@ export interface UserDto {
   loginCount?: number;
   createdAt: string;
   updatedAt: string;
+  subscriptionStatus: 'active';
+  questionsUsedThisMonth: 200;
+  totalQuestionsAllowed:500;
 }
 
 export interface LoginRequest {
@@ -95,10 +98,11 @@ export interface ResetPasswordRequest {
 }
 
 export interface AuthResponse {
-  user: UserDto;
-  token: string;
+ user: UserDto;
+  accessToken: string;
   refreshToken?: string;
 }
+
 
 export interface UserProfileResponse {
   success: boolean;
