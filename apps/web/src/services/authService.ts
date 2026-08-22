@@ -7,6 +7,7 @@ import type {
   AuthResponse,
   ForgotPasswordRequest,
   ResetPasswordRequest,
+  ChangePasswordRequest,
   SocialLoginRequest,
   OTPRequest,
   OTPVerifyRequest
@@ -77,6 +78,11 @@ class AuthService {
   // Reset Password
   async resetPassword(request: ResetPasswordRequest): Promise<void> {
     await apiClient.post('/auth/reset-password', request);
+  }
+
+  // Change Password for an authenticated user
+  async changePassword(request: ChangePasswordRequest): Promise<void> {
+    await apiClient.post('/auth/change-password', request);
   }
 
   // Get Current User

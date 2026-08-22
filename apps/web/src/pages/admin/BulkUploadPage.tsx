@@ -12,7 +12,6 @@ import { Dialog } from 'primereact/dialog';
 import { Chip } from 'primereact/chip';
 import { Tooltip } from 'primereact/tooltip';
 import { Paginator } from 'primereact/paginator';
-import { TabView, TabPanel } from 'primereact/tabview';
 import { Badge } from 'primereact/badge';
 import { Avatar } from 'primereact/avatar';
 import { bulkUploadService, type UploadFormat } from '../../services/bulkUploadService';
@@ -871,7 +870,7 @@ const BulkUploadPage: React.FC = () => {
             style={{ width: '100px' }}
             body={(row) => (
               <div className="history-uploader">
-                <Avatar label={row.uploadedBy[0]} size="small" shape="circle" className="history-avatar" />
+                <Avatar label={row.uploadedBy[0]} shape="circle" className="history-avatar" />
                 <span>{row.uploadedBy}</span>
               </div>
             )}

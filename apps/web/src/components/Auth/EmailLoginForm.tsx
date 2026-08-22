@@ -29,7 +29,7 @@ const EmailLoginForm: React.FC<Props> = ({
       />
 
       <div className="form-group mb-3">
-        <label htmlFor="email">Email Address</label>
+        <label htmlFor="email">Email Address / UserName</label>
         <InputText
           id="email"
           type="email"

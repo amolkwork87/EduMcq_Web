@@ -8,6 +8,7 @@ import type {
   SignupRequest,
   ForgotPasswordRequest,
   ResetPasswordRequest,
+  ChangePasswordRequest,
   SocialLoginRequest,
   OTPRequest,
   OTPVerifyRequest
@@ -23,6 +24,7 @@ interface AuthContextType {
   logout: () => void;
   forgotPassword: (request: ForgotPasswordRequest) => Promise<void>;
   resetPassword: (request: ResetPasswordRequest) => Promise<void>;
+  changePassword: (request: ChangePasswordRequest) => Promise<void>;
   sendOTP: (request: OTPRequest) => Promise<{ message: string; otpRef?: string }>;
   verifyOTP: (request: OTPVerifyRequest) => Promise<void>;
   socialLogin: (request: SocialLoginRequest) => Promise<void>;
@@ -167,6 +169,20 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
   };
 
+  const changePassword = async (request: ChangePasswordRequest) => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      await authService.changePassword(request);
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'Password change failed';
+      setError(errorMessage);
+      throw err;
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   const refreshUser = async () => {
     try {
       const currentUser = await authService.getCurrentUser();
@@ -189,6 +205,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     logout,
     forgotPassword,
     resetPassword,
+    changePassword,
     sendOTP,
     verifyOTP,
     socialLogin,

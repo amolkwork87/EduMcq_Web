@@ -23,6 +23,7 @@ const navItems: NavItem[] = [
  
 
   // ── User-only ──
+  { label: 'Dashboard', icon: 'pi pi-home', path: '/app/dashboard', adminOnly: false },
   { label: 'Mock Tests', icon: 'pi pi-file', path: '/app/mock-tests',adminOnly: false  },
   { label: 'Quiz Library', icon: 'pi pi-book', path: '/app/quizzes', adminOnly: false },
   { label: 'My Progress', icon: 'pi pi-chart-line', path: '/app/progress', adminOnly: false },  
@@ -31,24 +32,26 @@ const navItems: NavItem[] = [
   { label: 'Subscription', icon: 'pi pi-credit-card', path: '/app/subscription',adminOnly: false  },
   { label: 'Profile & Settings', icon: 'pi pi-user', path: '/app/profile' },
   { label: 'Articles', icon: 'pi pi-book', path: '/app/article', adminOnly: false },
+  
 
   
 
   // ── Admin-only ──
-   { label: 'Dashboard', icon: 'pi pi-home', path: '/app/dashboard', adminOnly: true },
+  { label: 'Dashboard', icon: 'pi pi-home', path: '/app/admin/dashboard', adminOnly: true },
   { label: 'Bulk Upload', icon: 'pi pi-upload', path: '/app/admin/bulk-upload', adminOnly: true },
   // { label: 'Question Bank', icon: 'pi pi-database', path: '/app/admin/questions', adminOnly: true },
   { label: 'Image Upload', icon: 'pi pi-image', path: '/app/admin/image-upload', adminOnly: true },
   { label: 'Test Builder', icon: 'pi pi-wrench', path: '/app/admin/test-builder', adminOnly: true },
   // { label: 'Results', icon: 'pi pi-chart-bar', path: '/app/admin/results', adminOnly: true },
   { label: 'Manage Users', icon: 'pi pi-users', path: '/app/admin/users', adminOnly: true },
-  // { label: 'Content Moderation', icon: 'pi pi-shield', path: '/app/admin/moderation', adminOnly: true },
+  { label: 'Master Data', icon: 'pi pi-shield', path: '/app/admin/master-data', adminOnly: true },
   { label: 'Articles', icon: 'pi pi-book', path: '/app/admin/article', adminOnly: true },
   
   { label: 'Settings', icon: 'pi pi-cog', path: '/app/admin/settings', adminOnly: true },
 ];
 
-const AppLayout: React.FC = () => {
+export default function AppLayout() 
+{
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -86,10 +89,11 @@ const AppLayout: React.FC = () => {
     },
   ];
 
-  const NavLinks: React.FC = () => {
+  function NavLinks()
+  {
+    console.log('📋 NavLinks rendering...');
     const userItems = filteredNavItems.filter((item) => !item.adminOnly);
-    const adminItems = filteredNavItems.filter((item) => item.adminOnly);
-debugger;
+    const adminItems = filteredNavItems.filter((item) => item.adminOnly); 
     return (
       <nav className="nav-links">
         <ul>
@@ -133,9 +137,10 @@ debugger;
         </ul>
       </nav>
     );
-  };
+  }
 
-  const SidebarContent: React.FC = () => (
+  function SidebarContent() {
+  return (
     <div className="sidebar-content">
       <div className="sidebar-logo">
         <span className="logo-icon">E</span>
@@ -143,12 +148,6 @@ debugger;
       </div>
 
       <div className="sidebar-user-card">
-        {/* <Avatar
-          label={`${user?.name}`}
-          shape="circle"
-          size="large"
-          className="user-avatar"
-        /> */}
         <div className="user-info">
           <p className="user-name">{`${user?.name}`}</p>
           <span className={`role-badge ${isAdmin ? 'admin' : 'user'}`}>
@@ -196,6 +195,7 @@ debugger;
       </div>
     </div>
   );
+}
 
   return (
     <div className="app-layout">
@@ -250,7 +250,9 @@ debugger;
                 size="normal"
                 className="user-avatar-sm"
               />
-              <span className="topbar-username">{user?.firstName}</span>
+              <span className="topbar-username">
+                {user?.username || [user?.firstName, user?.lastName].filter(Boolean).join(' ') || 'User'}
+              </span>
               <i className="pi pi-chevron-down" />
             </div>
             <Menu ref={menuRef} model={userMenuItems} popup id="user-menu" />
@@ -264,6 +266,4 @@ debugger;
       </div>
     </div>
   );
-};
-
-export default AppLayout;
+}

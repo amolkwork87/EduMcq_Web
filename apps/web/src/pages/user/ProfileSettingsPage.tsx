@@ -3,6 +3,7 @@ import React, { useState, useRef } from 'react';
 import { TabView, TabPanel } from 'primereact/tabview';
 import { Card } from 'primereact/card';
 import { InputText } from 'primereact/inputtext';
+import { Password } from 'primereact/password';
 import { Button } from 'primereact/button';
 import { Avatar } from 'primereact/avatar';
 import { Dropdown } from 'primereact/dropdown';
@@ -13,7 +14,7 @@ import { Toast } from 'primereact/toast';
 import { useAuth } from '../../context/AuthContext';
 
 const ProfileSettingsPage: React.FC = () => {
-  const { user } = useAuth();
+  const { user, changePassword, isLoading } = useAuth();
   const toast = useRef<Toast>(null);
 
   // ---------- Profile state ----------
@@ -31,6 +32,11 @@ const ProfileSettingsPage: React.FC = () => {
   const [selectedExams, setSelectedExams] = useState<string[]>([]);
   const [classStandard, setClassStandard] = useState<string | null>(null);
   const [preferredLanguage, setPreferredLanguage] = useState('en');
+  const [passwordForm, setPasswordForm] = useState({
+    currentPassword: '',
+    newPassword: '',
+    confirmPassword: '',
+  });
 
   const boardOptions = [
     { label: 'CBSE', value: 'CBSE' },
@@ -49,6 +55,14 @@ const ProfileSettingsPage: React.FC = () => {
   ];
 
   const classOptions = [
+     { label: 'Class 1', value: '1' },
+    { label: 'Class 2', value: '2' },
+    { label: 'Class 3', value: '3' },
+    { label: 'Class 4', value: '4' },
+    { label: 'Class 5', value: '5' },
+    { label: 'Class 6', value: '6' },
+    { label: 'Class 7', value: '7' },
+    { label: 'Class 8', value: '8' },
     { label: 'Class 9', value: '9' },
     { label: 'Class 10', value: '10' },
     { label: 'Class 11', value: '11' },
@@ -56,10 +70,7 @@ const ProfileSettingsPage: React.FC = () => {
     { label: 'Dropper / Repeater', value: 'dropper' },
   ];
 
-  const languageOptions = [
-    { label: 'English', value: 'en' },
-    { label: 'Hindi', value: 'hi' },
-  ];
+  
 
   // ---------- FAQ data ----------
   const faqs = [
@@ -111,6 +122,29 @@ const ProfileSettingsPage: React.FC = () => {
     });
   };
 
+  const handlePasswordChange = async () => {
+    if (!passwordForm.currentPassword || !passwordForm.newPassword || !passwordForm.confirmPassword) {
+      toast.current?.show({ severity: 'warn', summary: 'Missing details', detail: 'Enter your current password and both new password fields', life: 3000 });
+      return;
+    }
+    if (passwordForm.newPassword.length < 8) {
+      toast.current?.show({ severity: 'warn', summary: 'Password too short', detail: 'Your new password must be at least 8 characters', life: 3000 });
+      return;
+    }
+    if (passwordForm.newPassword !== passwordForm.confirmPassword) {
+      toast.current?.show({ severity: 'warn', summary: 'Passwords do not match', detail: 'Check the new password fields and try again', life: 3000 });
+      return;
+    }
+
+    try {
+      await changePassword(passwordForm);
+      setPasswordForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
+      toast.current?.show({ severity: 'success', summary: 'Password Updated', detail: 'Your password has been changed successfully', life: 3000 });
+    } catch (err) {
+      toast.current?.show({ severity: 'error', summary: 'Password update failed', detail: err instanceof Error ? err.message : 'Unable to change your password', life: 4000 });
+    }
+  };
+
   const handleContactSupport = () => {
     toast.current?.show({
       severity: 'info',
@@ -122,7 +156,7 @@ const ProfileSettingsPage: React.FC = () => {
 
   return (
     <div className="p-4 max-w-4xl mx-auto">
-      {/* <Toast ref={toast} /> */}
+      <Toast ref={toast} />
 
 <p className="text-color-secondary mt-1">
           Manage your account, learning preferences and get help
@@ -153,6 +187,12 @@ const ProfileSettingsPage: React.FC = () => {
                   disabled
                 />
               </div>
+            </div>
+
+            <div className="field mt-4">
+              <label htmlFor="username">Username</label>
+              <InputText id="username" value={user?.username || `${profile.firstName} ${profile.lastName}`.trim()} disabled className="w-full" />
+              <small className="text-color-secondary">Your username is based on your account identity and cannot be changed here</small>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -241,6 +281,32 @@ const ProfileSettingsPage: React.FC = () => {
           </Card>
         </TabPanel>
 
+        <TabPanel header="Security" leftIcon="pi pi-lock mr-2">
+          <Card className="shadow-1">
+            <h3 className="mt-0 mb-1">Change Password</h3>
+            <p className="text-color-secondary mt-0 mb-4">Use a strong password you do not reuse elsewhere.</p>
+
+            <div className="flex flex-column gap-3">
+              <div className="field">
+                <label htmlFor="currentPassword">Current Password</label>
+                <Password id="currentPassword" value={passwordForm.currentPassword} onChange={(e) => setPasswordForm((p) => ({ ...p, currentPassword: e.target.value }))} feedback={false} toggleMask className="w-full" inputClassName="w-full" />
+              </div>
+              <div className="field">
+                <label htmlFor="newPassword">New Password</label>
+                <Password id="newPassword" value={passwordForm.newPassword} onChange={(e) => setPasswordForm((p) => ({ ...p, newPassword: e.target.value }))} toggleMask className="w-full" inputClassName="w-full" />
+              </div>
+              <div className="field">
+                <label htmlFor="confirmPassword">Confirm New Password</label>
+                <Password id="confirmPassword" value={passwordForm.confirmPassword} onChange={(e) => setPasswordForm((p) => ({ ...p, confirmPassword: e.target.value }))} feedback={false} toggleMask className="w-full" inputClassName="w-full" />
+              </div>
+            </div>
+
+            <div className="flex justify-content-end mt-4">
+              <Button label="Change Password" icon="pi pi-lock" onClick={handlePasswordChange} loading={isLoading} />
+            </div>
+          </Card>
+        </TabPanel>
+
         {/* ==================== TAB 2: CURRICULUM / PREFERENCES ==================== */}
         <TabPanel header="Learning Preferences" leftIcon="pi pi-book mr-2">
           <Card className="shadow-1">
@@ -283,15 +349,7 @@ const ProfileSettingsPage: React.FC = () => {
               />
             </div>
 
-            <div className="field mb-4">
-              <label className="block mb-2 font-medium">Preferred Language</label>
-              <Dropdown
-                value={preferredLanguage}
-                options={languageOptions}
-                onChange={(e) => setPreferredLanguage(e.value)}
-                className="w-full md:w-20rem"
-              />
-            </div>
+            
 
             <div className="flex justify-content-end mt-4">
               <Button

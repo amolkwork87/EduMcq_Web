@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import '../../styles/TestPlayer.css';
+import { useAuth } from '../../context/AuthContext';
 
 // ===================== TYPES =====================
 
@@ -42,7 +43,7 @@ interface TestConfig {
 }
 
 interface Submission {
-  userId: string;
+  userId?: string;
   subjectId: string;
   standardId: string;
   startedAt: string;
@@ -114,6 +115,7 @@ const api = {
   },
   
   async submitTest(submission: Submission): Promise<TestResult> {
+    debugger;
     const res = await fetch(`${API_BASE}/submit`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -349,8 +351,12 @@ const TestScreen: React.FC<TestScreenProps> = ({ config, onFinish }) => {
   const [isTransitioning, setIsTransitioning] = useState<boolean>(false);
   const [animateIn, setAnimateIn] = useState<boolean>(false);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
+  const {user} = useAuth();
+
+  
 
   useEffect(() => {
+    
     setAnimateIn(true);
     loadQuestions();
     return () => {
@@ -370,6 +376,7 @@ const TestScreen: React.FC<TestScreenProps> = ({ config, onFinish }) => {
   const loadQuestions = async (): Promise<void> => {
     try {
       const data = await api.getQuestions(config.subjectId, config.standardId, QUESTION_COUNT);
+      console.log(user?.id ?? user?.userId);
       setQuestions(data);
     } catch (_e) {
       console.log(_e);
@@ -455,7 +462,7 @@ const TestScreen: React.FC<TestScreenProps> = ({ config, onFinish }) => {
     const elapsed = Math.floor((Date.now() - testStartTime) / 1000);
 
     const submission: Submission = {
-      userId: '00000000-0000-0000-0000-000000000000',
+      userId: user?.id ?? user?.userId,
       subjectId: config.subjectId,
       standardId: config.standardId,
       startedAt: new Date(testStartTime).toISOString(),
@@ -914,6 +921,7 @@ const TestPlayer: React.FC = () => {
     let result: TestResult;
     
     try {
+      debugger;
       result = await api.submitTest(submission);
     } catch (_e) {
       // Local calculation fallback

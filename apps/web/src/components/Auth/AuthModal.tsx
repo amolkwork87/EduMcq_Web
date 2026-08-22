@@ -12,6 +12,8 @@ import SignupForm from './SignupForm';
 import ForgotPasswordForm from './ForgotPasswordForm';
 import ForgotSuccessView from './ForgotSuccessView';
 import type { AuthView, SignupFormData } from './types';
+import { authService } from '../../services/authService';
+
 
 interface Props {
   visible: boolean;
@@ -100,7 +102,11 @@ const AuthModal: React.FC<Props> = ({ visible, onHide, initialView = 'phone' }) 
     try {
       await verifyOTP({ phone: phoneNumber, otp, purpose: 'login' });
       onHide();
+      var user = authService.getStoredUser()
+       if(user?.role!='admin')
       navigate('/app/dashboard');
+    else
+       navigate('/app/admin/dashboard');
     } catch (err: any) {
       setLocalError(err.message || 'Invalid OTP');
     }
@@ -115,7 +121,12 @@ const AuthModal: React.FC<Props> = ({ visible, onHide, initialView = 'phone' }) 
     try {
       await login({ email: emailForm.email, password: emailForm.password });
       onHide();
+
+      var user = authService.getStoredUser()
+       if(user?.role!='admin')
       navigate('/app/dashboard');
+    else
+       navigate('/app/admin/dashboard');
     } catch (err: any) {
       setLocalError(err.message || 'Login failed');
     }
@@ -140,6 +151,7 @@ const AuthModal: React.FC<Props> = ({ visible, onHide, initialView = 'phone' }) 
       return;
     }
     try {
+      
       await signup({
         firstName: signupForm.firstName,
         lastName: signupForm.lastName,

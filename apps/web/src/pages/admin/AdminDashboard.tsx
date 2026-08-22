@@ -37,7 +37,7 @@ interface UserStats {
 const Dashboard: React.FC = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const isAdmin = user?.role === 'Admin';
+  const isAdmin = user?.role === 'admin';
 
   const [statsLoading, setStatsLoading] = useState(true);
   const [sessionsLoading, setSessionsLoading] = useState(true);

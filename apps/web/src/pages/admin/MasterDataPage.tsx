@@ -20,13 +20,6 @@ import '../../styles/MasterDataPage.css';
 import type { Standard, Subject,Exam,Topic, ThinkingSkill, Concept,HierarchyData } from '../../models/types';
 
 // ── Types ──
-//interface Exam { id: string; name: string; slug: string; description?: string; logoUrl?: string; isActive: boolean; displayOrder: number; createdAt: string; }
-//interface Standard { id: string; examId: string; name: string; slug: string; displayOrder: number; isActive: boolean; createdAt: string; }
-//interface Subject { id: string; examId: string; name: string; slug: string; displayOrder: number; isActive: boolean; createdAt: string; }
-//interface Topic { id: string; subjectId: string; parentId?: string; name: string; slug: string; depthLevel: number; displayOrder: number; isActive: boolean; createdAt: string; children?: Topic[]; }
-//interface ThinkingSkill { id: string; name: string; slug: string; description?: string; category: string; displayOrder: number; isActive: boolean; createdAt: string; }
-//interface Concept { id: string; topicId: string; name: string; slug?: string; description?: string; displayOrder: number; isActive: boolean; createdAt: string; }
-//interface HierarchyData { exam: Exam; standards: Standard[]; subjects: SubjectWithTopics[]; }
 interface SubjectWithTopics { subject: Subject; topics: Topic[]; }
 
 type EntityType = 'exams' | 'standards' | 'subjects' | 'topics' | 'thinking-skills' | 'concepts';

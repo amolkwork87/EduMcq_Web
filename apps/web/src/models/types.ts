@@ -11,6 +11,12 @@ export interface ResetPasswordRequest {
   confirmPassword: string;
 }
 
+export interface ChangePasswordRequest {
+  currentPassword: string;
+  newPassword: string;
+  confirmPassword: string;
+}
+
 
 
 export interface RefreshTokenRequest {
@@ -24,7 +30,8 @@ export interface RefreshTokenResponse {
 
 // ============ USER MODELS ============
 export interface UserDto {
-  id: string;
+  id?: string;
+  userId?: string;
   email?: string;
   phone?: string;
   username?: string;

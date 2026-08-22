@@ -21,10 +21,9 @@ import LandingPage from '../LandingPage';
 import Dashboard from '../Dashboard/Dashboard';
 
 // Admin-only pages
-import BulkUploadPage from '../BulkUpload/BulkUploadPage';
-import MasterDataPage from '../Admin/MasterDataPage';
-import TestPlayer from '../Test/TestPlayer';
-import AdminDashboard from '../../pages/admin/AdminDashboard';
+import BulkUploadPage from '../../pages/admin/BulkUploadPage';
+import MasterDataPage from '../../pages/admin/MasterDataPage';
+import TestPlayer from '../../pages/user/TestPlayer';
 import QuestionManagement from '../../pages/admin/QuestionManagement';
 import ImageUpload from '../../pages/admin/ImageUpload';
 import TestBuilder from '../../pages/admin/TestBuilder';
@@ -38,7 +37,6 @@ import ProgressAnalytics from '../../pages/user/ProgressAnalytics';
 import Bookmarks from '../../pages/user/Bookmarks';
 import Leaderboard from '../../pages/user/Leaderboard';
 import Settings from '../../pages/admin/Settings';
-import Article from '../../pages/user/ArticleDisplay';
 import ArticleDisplay from '../../pages/user/ArticleDisplay';
 import ArticleAdmin from '../../pages/admin/Article';
 
@@ -68,7 +66,7 @@ const App: React.FC = () => {
             >
               {/* Shared */}
               <Route index element={<Navigate to="dashboard" replace />} />
-              <Route path="dashboard" element={<Dashboard />} />
+              <Route path="dashboard" element={<UserDashboard />} />
 
               {/* User routes */}
               <Route path="mock-tests" element={<TestPlayer />} />
@@ -79,6 +77,7 @@ const App: React.FC = () => {
               <Route path="subscription" element={<SubscriptionPage />} />
               <Route path="profile" element={<ProfileSettingsPage />} />
               <Route path="article" element={<ArticleDisplay />} />
+              
 
               {/* Admin routes – protected by role */}
               <Route
@@ -144,6 +143,23 @@ const App: React.FC = () => {
                 element={
                   <ProtectedRoute requiredRole="admin">
                     <ArticleAdmin />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="admin/master-data"
+                element={
+                  <ProtectedRoute requiredRole="admin">
+                    <MasterDataPage />
+                  </ProtectedRoute>
+                }
+              />
+
+              <Route
+                path="admin/dashboard"
+                element={
+                  <ProtectedRoute requiredRole="admin">
+                    <Dashboard />
                   </ProtectedRoute>
                 }
               />
