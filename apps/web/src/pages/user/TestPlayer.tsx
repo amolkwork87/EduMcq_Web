@@ -1,6 +1,7 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import '../../styles/TestPlayer.css';
 import { useAuth } from '../../context/AuthContext';
+import { apiClient } from '../../services/apiClient';
 
 // ===================== TYPES =====================
 
@@ -87,42 +88,39 @@ interface ResultData {
 
 // ===================== API SERVICE =====================
 
-const API_BASE = 'http://localhost:9000/api/test';
-
 const api = {
   async getExams(): Promise<Exam[]> {
-    const res = await fetch(`${API_BASE}/exams`);
-    if (!res.ok) throw new Error('Failed to load exams');
-    return res.json();
+    const res = await apiClient.get<Exam[]>('/test/exams');
+    return res.data;
   },
   
   async getStandards(examId: string): Promise<Standard[]> {
-    const res = await fetch(`${API_BASE}/standards?exam_id=${examId}`);
-    if (!res.ok) throw new Error('Failed to load standards');
-    return res.json();
+    const res = await apiClient.get<Standard[]>(
+      `/test/standards?exam_id=${encodeURIComponent(examId)}`
+    );
+    return res.data;
   },
   
   async getSubjects(examId: string): Promise<Subject[]> {
-    const res = await fetch(`${API_BASE}/subjects?exam_id=${examId}`);
-    if (!res.ok) throw new Error('Failed to load subjects');
-    return res.json();
+    const res = await apiClient.get<Subject[]>(
+      `/test/subjects?exam_id=${encodeURIComponent(examId)}`
+    );
+    return res.data;
   },
   
   async getQuestions(subjectId: string, standardId: string, limit: number = 10): Promise<Question[]> {
-    const res = await fetch(`${API_BASE}/questions?subject_id=${subjectId}&standard_id=${standardId}&limit=${limit}`);
-    if (!res.ok) throw new Error('Failed to load questions');
-    return res.json();
+    const params = new URLSearchParams({
+      subject_id: subjectId,
+      standard_id: standardId,
+      limit: String(limit),
+    });
+    const res = await apiClient.get<Question[]>(`/test/questions?${params.toString()}`);
+    return res.data;
   },
   
   async submitTest(submission: Submission): Promise<TestResult> {
-    debugger;
-    const res = await fetch(`${API_BASE}/submit`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(submission)
-    });
-    if (!res.ok) throw new Error('Failed to submit test');
-    return res.json();
+    const res = await apiClient.post<TestResult>('/test/submit', submission);
+    return res.data;
   }
 };
 
@@ -161,6 +159,7 @@ const SetupScreen: React.FC<SetupScreenProps> = ({ onStart }) => {
       setExams(data);
     } catch (_e) {
       console.log(_e);
+      setError('Failed to load exams');
     } finally {
       setLoading(false);
     }
@@ -184,6 +183,7 @@ const SetupScreen: React.FC<SetupScreenProps> = ({ onStart }) => {
       setSubjects(subData);
     } catch (_e) {
       console.log(_e);
+      setError('Failed to load standards or subjects');
     }
   };
 
@@ -350,7 +350,7 @@ const TestScreen: React.FC<TestScreenProps> = ({ config, onFinish }) => {
   const [testStartTime] = useState<number>(Date.now());
   const [isTransitioning, setIsTransitioning] = useState<boolean>(false);
   const [animateIn, setAnimateIn] = useState<boolean>(false);
-  const timerRef = useRef<NodeJS.Timeout | null>(null);
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const {user} = useAuth();
 
   
@@ -664,22 +664,18 @@ const ResultScreen: React.FC<ResultScreenProps> = ({ resultData, onRetry, onRevi
   let msg = 'Keep practicing!';
   let scoreClass = 'low';
   let emoji = '💪';
-  let gradient = 'from-blue-400 to-blue-600';
   if (pct >= 0.9) {
     msg = 'Outstanding performance!';
     scoreClass = 'excellent';
     emoji = '🏆';
-    gradient = 'from-yellow-400 to-orange-500';
   } else if (pct >= 0.7) {
     msg = 'Great job! Keep it up!';
     scoreClass = 'high';
     emoji = '🌟';
-    gradient = 'from-emerald-400 to-emerald-600';
   } else if (pct >= 0.5) {
     msg = 'Good effort! Room for improvement.';
     scoreClass = 'mid';
     emoji = '📈';
-    gradient = 'from-blue-400 to-blue-600';
   }
 
   const em = Math.floor(elapsed / 60);
@@ -921,7 +917,6 @@ const TestPlayer: React.FC = () => {
     let result: TestResult;
     
     try {
-      debugger;
       result = await api.submitTest(submission);
     } catch (_e) {
       // Local calculation fallback

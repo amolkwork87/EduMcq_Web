@@ -12,6 +12,7 @@ import { Badge } from 'primereact/badge';
 import { Skeleton } from 'primereact/skeleton';
 import { Message } from 'primereact/message';
 import '../../styles/ArticleDisplay.css';
+import { apiClient } from '../../services/apiClient';
 
 interface Article {
   id: string;
@@ -47,7 +48,6 @@ const ArticleDisplay: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [animateIn, setAnimateIn] = useState(false);
   const [likeLoading, setLikeLoading] = useState(false);
-  const APP_BASE_URL='http://localhost:9000'
 
   const loadArticles = async () => {
     setLoading(true);
@@ -58,12 +58,9 @@ const ArticleDisplay: React.FC = () => {
       if (selectedCategory) params.set('category', selectedCategory);
       params.set('pageSize', '50');
 
-      const res = await fetch(APP_BASE_URL + `/api/articles?${params.toString()}`);
-      if (!res.ok) throw new Error('Failed to load articles');
-
-      const data: ArticleListResponse = await res.json();
-      setArticles(data.items);
-      setTotalCount(data.totalCount);
+      const res = await apiClient.get<ArticleListResponse>(`/articles?${params.toString()}`);
+      setArticles(res.data.items);
+      setTotalCount(res.data.totalCount);
     } catch (err: any) {
       setError(err.message || 'Unable to load articles');
       setArticles([]);
@@ -93,13 +90,8 @@ const ArticleDisplay: React.FC = () => {
   const openArticle = async (article: Article) => {
     // Fetch full article (also increments view on backend)
     try {
-      const res = await fetch(APP_BASE_URL + `/api/articles/${article.id}`);
-      if (res.ok) {
-        const full = await res.json();
-        setSelectedArticle(full);
-      } else {
-        setSelectedArticle(article);
-      }
+      const res = await apiClient.get<Article>(`/articles/${article.id}`);
+      setSelectedArticle(res.data);
     } catch {
       setSelectedArticle(article);
     }
@@ -109,16 +101,14 @@ const ArticleDisplay: React.FC = () => {
   const handleLike = async (articleId: string) => {
     setLikeLoading(true);
     try {
-      const res = await fetch(APP_BASE_URL + `/api/articles/${articleId}/like`, { method: 'POST' });
-      if (res.ok) {
-        const { likeCount } = await res.json();
-        setSelectedArticle((prev) =>
-          prev ? { ...prev, likeCount } : prev
-        );
-        setArticles((prev) =>
-          prev.map((a) => (a.id === articleId ? { ...a, likeCount } : a))
-        );
-      }
+      const res = await apiClient.post<{ likeCount: number }>(`/articles/${articleId}/like`);
+      const { likeCount } = res.data;
+      setSelectedArticle((prev) =>
+        prev ? { ...prev, likeCount } : prev
+      );
+      setArticles((prev) =>
+        prev.map((a) => (a.id === articleId ? { ...a, likeCount } : a))
+      );
     } finally {
       setLikeLoading(false);
     }

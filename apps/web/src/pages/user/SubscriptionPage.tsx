@@ -9,9 +9,8 @@ import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Skeleton } from 'primereact/skeleton';
 import { Message } from 'primereact/message';
-import { useAuth } from '../../context/AuthContext';
-import { useNavigate } from 'react-router-dom';
 import '../../styles/Subscriptionpage.css';
+import { apiClient } from '../../services/apiClient';
 
 // ---------- Types (same as before) ----------
 interface Subscription {
@@ -114,9 +113,6 @@ const plans: Plan[] = [
 ];
 
 const SubscriptionPage: React.FC = () => {
-  const { user } = useAuth();
-  const navigate = useNavigate();
-
   const [data, setData] = useState<MySubscriptionResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -128,15 +124,8 @@ const SubscriptionPage: React.FC = () => {
     setLoading(true);
     setError(null);
     try {
-        const token = localStorage.getItem('auth_token'); // or from your auth context
-
-      const res = await fetch('http://localhost:9000/api/subscriptions/me', {
-  headers: { Authorization: `Bearer ${token}` },
-        
-      });
-      if (!res.ok) throw new Error('Failed to load subscription details');
-      const json: MySubscriptionResponse = await res.json();
-      setData(json);
+      const res = await apiClient.get<MySubscriptionResponse>('/subscriptions/me');
+      setData(res.data);
     } catch (err: any) {
       console.error(err);
       setError(err.message || 'Unable to load subscription details');
@@ -157,25 +146,10 @@ const SubscriptionPage: React.FC = () => {
 
     setActionLoading(planId);
     try {
-        const token = localStorage.getItem('auth_token'); // or from your auth context
-
-      const res = await fetch('http://localhost:9000/api/subscriptions/create', {
-        method: 'POST',
-        //credentials: 'include',
-        headers: {
-    'Content-Type': 'application/json',
-    'Authorization': `Bearer ${token}`
-  },
-        body: JSON.stringify({
-          plan: planId,
-          amountPaise: plan.price * 100,
-        }),
+      await apiClient.post('/subscriptions/create', {
+        plan: planId,
+        amountPaise: plan.price * 100,
       });
-
-      if (!res.ok) {
-        const err = await res.json();
-        throw new Error(err.message || 'Upgrade failed');
-      }
 
       await loadSubscription();
     } catch (err: any) {
@@ -190,17 +164,7 @@ const SubscriptionPage: React.FC = () => {
 
     setActionLoading('cancel');
     try {
-        const token = localStorage.getItem('auth_token'); // or from your auth context
-
-      const res = await fetch('http://localhost:9000/api/subscriptions/cancel', {
-        method: 'POST',
-        //credentials: 'include',
-         headers: { Authorization: `Bearer ${token}` },
-      });
-      if (!res.ok) {
-        const err = await res.json();
-        throw new Error(err.message || 'Cancel failed');
-      }
+      await apiClient.post('/subscriptions/cancel');
       await loadSubscription();
     } catch (err: any) {
       alert(err.message);
