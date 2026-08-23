@@ -8,6 +8,7 @@ import { Message } from 'primereact/message';
 import { InputText } from 'primereact/inputtext';
 import { Toast } from 'primereact/toast';
 import { ProgressBar } from 'primereact/progressbar';
+import { apiClient } from '../../services/apiClient';
 
 interface UploadedImage {
   fileName: string;
@@ -19,7 +20,6 @@ const ImageUpload: React.FC = () => {
   const [isQuestionImage, setIsQuestionImage] = useState(true);
   const [uploadedImages, setUploadedImages] = useState<UploadedImage[]>([]);
   const [loading, setLoading] = useState(false);
-  const [progress, setProgress] = useState(0);
   const toast = useRef<Toast>(null);
   const fileUploadRef = useRef<FileUpload>(null);
 
@@ -40,25 +40,20 @@ const ImageUpload: React.FC = () => {
     }
 
     setLoading(true);
-    setProgress(0);
 
     const formData = new FormData();
     files.forEach(file => formData.append('files', file)); // multiple files
     formData.append('isQuestionImage', String(isQuestionImage));
 
     try {
-      const response = await fetch('http://localhost:9000/api/admin/upload/upload-image', {   // ← change to your API base URL if needed
-        method: 'POST',
-        body: formData,
-        // credentials: 'include', // uncomment if you need cookies/auth
-      });
-
-      if (!response.ok) {
-        const err = await response.json().catch(() => ({ message: 'Upload failed' }));
-        throw new Error(err.message || `HTTP ${response.status}`);
-      }
-
-      const result: { urls: string[]; fileNames: string[] } = await response.json();
+      const response = await apiClient.post<{ urls: string[]; fileNames: string[] }>(
+        '/admin/upload/upload-image',
+        formData,
+        {
+          headers: { 'Content-Type': 'multipart/form-data' },
+        }
+      );
+      const result = response.data;
 
       const newImages: UploadedImage[] = result.urls.map((url, i) => ({
         fileName: result.fileNames[i] || files[i].name,
@@ -87,7 +82,6 @@ const ImageUpload: React.FC = () => {
       });
     } finally {
       setLoading(false);
-      setProgress(0);
     }
   };
 

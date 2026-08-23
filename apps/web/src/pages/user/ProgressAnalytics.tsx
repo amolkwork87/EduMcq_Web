@@ -491,20 +491,8 @@ const ProgressAnalytics: React.FC = () => {
       setLoading(true);
       setError(null);
       try {
-        debugger;
-        //const res = await apiClient.get<UserProgress>(`user/progress?period=${period}`);
-        const token = localStorage.getItem('auth_token'); // or from your auth context
-  const res = await fetch(`http://localhost:9000/api/user/progress?period=30`, {
-  headers: { Authorization: `Bearer ${token}` },
-});
-        
-        if (!res.ok) {
-          throw new Error(`Failed to load progress (${res.status})`);
-        }
-
-        const json: UserProgress = await res.json();
-        setData(json);
-        //setData(res.data);
+        const res = await apiClient.get<UserProgress>(`/user/progress?period=${period}`);
+        setData(res.data);
       } catch (err: any) {
         console.error(err);
         setError(err.message || 'Something went wrong');

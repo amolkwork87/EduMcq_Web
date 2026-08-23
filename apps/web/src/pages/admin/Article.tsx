@@ -11,13 +11,12 @@ import { Toast } from 'primereact/toast';
 import { Dialog } from 'primereact/dialog';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
-import { Avatar } from 'primereact/avatar';
 import { ConfirmDialog, confirmDialog } from 'primereact/confirmdialog';
-import { FileUpload } from 'primereact/fileupload';
 import { Badge } from 'primereact/badge';
 import { ToggleButton } from 'primereact/togglebutton';
 import '../../styles/ArticleAdmin.css';
 import { Message } from 'primereact/message';
+import { apiClient } from '../../services/apiClient';
 
 interface Article {
   id: string;
@@ -36,30 +35,6 @@ interface Article {
   likes: number;
   status: 'Published' | 'Draft' | 'Archived';
 }
-
-const MOCK_ARTICLES: Article[] = [
-  {
-    id: '1',
-    title: 'A worksheet a day keeps math fear away',
-    content: `Mathematics is like ladyfingers; students either love it, or can't stand it. It is probably the first subject in the academic curriculum of your child that he'd start relating to real life. So ignoring, fearing, avoiding, or not doing maths is not in our options.
-
-    The key to mastering mathematics lies in consistent practice. Just like playing a musical instrument or learning a sport, mathematics requires daily engagement to build fluency and confidence.
-
-    In this article, we'll explore practical strategies to help your child develop a positive relationship with mathematics and overcome math anxiety.`,
-    excerpt: 'Mathematics is like ladyfingers; students either love it, or can\'t stand it...',
-    author: 'Dr. Sarah Johnson',
-    publishDate: '2026-08-17',
-    category: 'Mathematics',
-    tags: ['Math Anxiety', 'Practice', 'Education', 'Parenting'],
-    readTime: 5,
-    imageUrl: '/api/placeholder/800/400',
-    featured: true,
-    views: 1247,
-    likes: 89,
-    status: 'Published',
-  },
-  // ... more mock articles
-];
 
 const CATEGORY_OPTIONS = [
   { label: 'Mathematics', value: 'Mathematics' },
@@ -80,7 +55,6 @@ const STATUS_OPTIONS = [
 const ArticleAdmin: React.FC = () => {
   const toast = useRef<Toast>(null);
   const [articles, setArticles] = useState<Article[]>([]);
-  const [totalCount, setTotalCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedArticle, setSelectedArticle] = useState<Article | null>(null);
@@ -90,8 +64,6 @@ const ArticleAdmin: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [filterStatus, setFilterStatus] = useState<string | null>(null);
   const [filterCategory, setFilterCategory] = useState<string | null>(null);
-  const APP_BASE_URL = 'http://localhost:9000';
-  const token = localStorage.getItem('auth_token');
 
   // Form state
   const [formData, setFormData] = useState<Partial<Article>>({
@@ -117,13 +89,8 @@ const ArticleAdmin: React.FC = () => {
       if (filterCategory) params.set('category', filterCategory);
       params.set('pageSize', '50');
 
-      const res = await fetch(APP_BASE_URL + `/api/articles/admin?${params.toString()}`, {
-        headers: { Authorization: `Bearer ${token}` },
-
-      });
-      if (!res.ok) throw new Error('Failed to load articles');
-
-      const data = await res.json();
+      const res = await apiClient.get<any>(`/articles/admin?${params.toString()}`);
+      const data = res.data;
       // map backend fields → frontend shape if needed
       setArticles(
         data.items.map((a: any) => ({
@@ -143,7 +110,6 @@ const ArticleAdmin: React.FC = () => {
           status: a.status.charAt(0).toUpperCase() + a.status.slice(1), // Published / Draft
         }))
       );
-      setTotalCount(data.totalCount);
     } catch (err: any) {
       setError(err.message);
       setArticles([]);
@@ -181,12 +147,14 @@ const ArticleAdmin: React.FC = () => {
       status: 'Draft',
       author: 'Admin',
     });
+    setSelectedArticle(null);
     setIsEditing(false);
     setDialogVisible(true);
   };
 
   const openEditArticle = (article: Article) => {
     setFormData(article);
+    setSelectedArticle(article);
     setIsEditing(true);
     setDialogVisible(true);
   };
@@ -216,22 +184,14 @@ const ArticleAdmin: React.FC = () => {
     };
 
     try {
-      const url = isEditing ? `/api/articles/${selectedArticle!.id}` : '/api/articles';
-      const method = isEditing ? 'PUT' : 'POST';
+      if (isEditing && !selectedArticle) {
+        throw new Error('No article selected for editing');
+      }
 
-      const res = await fetch(APP_BASE_URL + url, {
-        method,
-        credentials: 'include',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        },
-        body: JSON.stringify(payload),
-      });
-
-      if (!res.ok) {
-        const err = await res.json();
-        throw new Error(err.message || 'Save failed');
+      if (isEditing) {
+        await apiClient.put(`/articles/${selectedArticle!.id}`, payload);
+      } else {
+        await apiClient.post('/articles', payload);
       }
 
       toast.current?.show({
@@ -260,12 +220,7 @@ const ArticleAdmin: React.FC = () => {
       icon: 'pi pi-exclamation-triangle',
       accept: async () => {
         try {
-          const res = await fetch(APP_BASE_URL + `/api/articles/${article.id}`, {
-            method: 'DELETE',
-            headers: { Authorization: `Bearer ${token}` },
-
-          });
-          if (!res.ok) throw new Error('Delete failed');
+          await apiClient.delete(`/articles/${article.id}`);
           toast.current?.show({
             severity: 'success',
             summary: 'Deleted',
@@ -307,12 +262,7 @@ const ArticleAdmin: React.FC = () => {
 
   const toggleFeatured = async (articleId: string) => {
     try {
-      const res = await fetch(APP_BASE_URL + `/api/articles/${articleId}/featured`, {
-        method: 'PATCH',
-        headers: { Authorization: `Bearer ${token}` },
-
-      });
-      if (!res.ok) throw new Error('Failed to update featured');
+      await apiClient.patch(`/articles/${articleId}/featured`);
       loadArticles();
     } catch (err: any) {
       toast.current?.show({
@@ -674,7 +624,10 @@ const ArticleAdmin: React.FC = () => {
                     key={tag}
                     label={tag}
                     removable
-                    onRemove={() => handleTagRemove(tag)}
+                    onRemove={() => {
+                      handleTagRemove(tag);
+                      return true;
+                    }}
                     className="tag-chip"
                   />
                 ))}
