@@ -158,6 +158,11 @@
   width: 20rem !important;
 }
 
+.tag-sm {
+  font-size: 0.75rem;
+  padding: 0.2rem 0.5rem;
+}
+
 /* Responsive */
 @media (max-width: 768px) {
   .master-data-page {

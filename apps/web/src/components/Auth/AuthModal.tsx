@@ -40,7 +40,10 @@ const AuthModal: React.FC<Props> = ({ visible, onHide, initialView = 'phone' }) 
 
   // Signup state
   const [signupForm, setSignupForm] = useState<SignupFormData>({
-    firstName: '', lastName: '', email: '', password: '', confirmPassword: '', phone: ''
+    firstName: '', lastName: '', email: '', password: '', confirmPassword: '', phone: '',
+    role: 'Student', // Add role
+  classStandard: '', // Add classStandard
+  schoolName: '' // Add schoolName
   });
 
   // Forgot state
@@ -233,7 +236,6 @@ const AuthModal: React.FC<Props> = ({ visible, onHide, initialView = 'phone' }) 
             severity="error"
             text={error || localError || ''}
             className="w-full mb-3"
-            onClose={clearLocalState}
           />
         )}
         {successMessage && (

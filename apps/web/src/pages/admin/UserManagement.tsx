@@ -13,10 +13,7 @@ import { Toast } from 'primereact/toast';
 import { ConfirmDialog, confirmDialog } from 'primereact/confirmdialog';
 import { Badge } from 'primereact/badge';
 import { ProgressBar } from 'primereact/progressbar';
-import { ToggleButton } from 'primereact/togglebutton';
 import { InputTextarea } from 'primereact/inputtextarea';
-import { Calendar } from 'primereact/calendar';
-import { FileUpload } from 'primereact/fileupload';
 import '../../styles/UserManagement.css';
 
 interface User {
@@ -177,7 +174,7 @@ const STATUS_OPTIONS = [
 const UserManagement: React.FC = () => {
   const toast = useRef<Toast>(null);
   const [users, setUsers] = useState<User[]>(MOCK_USERS);
-  const [selectedUser, setSelectedUser] = useState<User | null>(null);
+  const [selectedUser] = useState<User | null>(null); // Removed setter
   const [dialogVisible, setDialogVisible] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [animateIn, setAnimateIn] = useState(false);
@@ -249,7 +246,7 @@ const UserManagement: React.FC = () => {
       });
     } else {
       const newUser: User = {
-        id: Date.now().toString(),
+        //id: Date.now().toString(),
         ...formData as User,
         joinedAt: new Date().toISOString().split('T')[0],
         lastActive: new Date().toISOString().split('T')[0],
@@ -583,7 +580,7 @@ const UserManagement: React.FC = () => {
             style={{ width: '150px' }}
             body={(row) => (
               <div className="exams-cell">
-                {row.examsEnrolled.map(exam => (
+                {row.examsEnrolled.map((exam: string) => (
                   <Tag key={exam} value={exam} className="exam-tag" />
                 ))}
                 {row.examsEnrolled.length === 0 && <span className="text-color-secondary">None</span>}

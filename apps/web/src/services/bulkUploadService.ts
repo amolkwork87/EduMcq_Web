@@ -18,8 +18,8 @@ export interface ParseResult {
 }
 
 // Batch processing constants
-const BATCH_SIZE = 500; // Process 500 rows at a time
-const DISPLAY_BATCH_SIZE = 100; // Show only first 100 rows in preview
+// const BATCH_SIZE = 500; // Process 500 rows at a time
+// const DISPLAY_BATCH_SIZE = 100; // Show only first 100 rows in preview
 
 class BulkUploadService {
   private abortController: AbortController | null = null;
@@ -44,7 +44,7 @@ class BulkUploadService {
    */
   async parseExcelInChunks(
     file: File,
-    format: UploadFormat,
+    //format: UploadFormat,
     onProgress?: (processed: number, total: number) => void
   ): Promise<ParseResult> {
     const buffer = await file.arrayBuffer();

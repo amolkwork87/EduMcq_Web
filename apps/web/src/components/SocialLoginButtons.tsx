@@ -129,7 +129,7 @@
 // components/SocialLoginButtons.tsx
 import React from 'react';
 import { GoogleLogin, type CredentialResponse } from '@react-oauth/google';
-import FacebookLogin from '@greatsumini/react-facebook-login';
+//import FacebookLogin from '@greatsumini/react-facebook-login';
 import { useMsal } from '@azure/msal-react';
 import { Button } from 'primereact/button';
 import { Divider } from 'primereact/divider';

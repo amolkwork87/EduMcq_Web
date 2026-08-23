@@ -17,10 +17,9 @@ import { ConfirmDialog, confirmDialog } from 'primereact/confirmdialog';
 import { Tag } from 'primereact/tag';
 import { apiClient } from '../../services/apiClient';
 import '../../styles/MasterDataPage.css';
-import type { Standard, Subject,Exam,Topic, ThinkingSkill, Concept,HierarchyData } from '../../models/types';
+import type { Standard, Subject,Exam,Topic, ThinkingSkill, Concept } from '../../models/types';
 
 // ── Types ──
-interface SubjectWithTopics { subject: Subject; topics: Topic[]; }
 
 type EntityType = 'exams' | 'standards' | 'subjects' | 'topics' | 'thinking-skills' | 'concepts';
 
@@ -57,7 +56,7 @@ const MasterDataPage: React.FC = () => {
   const loadExams = async () => {
     setLoading(true);
     try {
-      const res = await apiClient.get('/admin/exams');
+      const res = await apiClient.get<Exam[]>('/admin/exams');
       setExams(res.data);
     } catch (err) {
       toast.current?.show({ severity: 'error', summary: 'Error', detail: 'Failed to load exams' });
@@ -66,7 +65,7 @@ const MasterDataPage: React.FC = () => {
 
   const loadStandards = async (examId: string) => {
     try {
-      const res = await apiClient.get(`/admin/exams/${examId}/standards`);
+      const res = await apiClient.get<Standard[]>(`/admin/exams/${examId}/standards`);
       setStandards(res.data);
     } catch (err) {
       toast.current?.show({ severity: 'error', summary: 'Error', detail: 'Failed to load standards' });
@@ -75,7 +74,7 @@ const MasterDataPage: React.FC = () => {
 
   const loadSubjects = async (examId: string) => {
     try {
-      const res = await apiClient.get(`/admin/exams/${examId}/subjects`);
+      const res = await apiClient.get<Subject[]>(`/admin/exams/${examId}/subjects`);
       setSubjects(res.data);
     } catch (err) {
       toast.current?.show({ severity: 'error', summary: 'Error', detail: 'Failed to load subjects' });
@@ -84,7 +83,7 @@ const MasterDataPage: React.FC = () => {
 
   const loadTopics = async (subjectId: string) => {
     try {
-      const res = await apiClient.get(`/admin/subjects/${subjectId}/topics`);
+      const res = await apiClient.get<Topic[]>(`/admin/subjects/${subjectId}/topics`);
       setTopics(res.data);
     } catch (err) {
       toast.current?.show({ severity: 'error', summary: 'Error', detail: 'Failed to load topics' });
@@ -93,7 +92,7 @@ const MasterDataPage: React.FC = () => {
 
   const loadSkills = async () => {
     try {
-      const res = await apiClient.get('/admin/masterdata/thinking-skills');
+      const res = await apiClient.get<ThinkingSkill[]>('/admin/masterdata/thinking-skills');
       setSkills(res.data);
     } catch (err) {
       toast.current?.show({ severity: 'error', summary: 'Error', detail: 'Failed to load skills' });
@@ -102,7 +101,7 @@ const MasterDataPage: React.FC = () => {
 
   const loadConcepts = async (topicId: string) => {
     try {
-      const res = await apiClient.get(`/admin/topics/${topicId}/concepts`);
+      const res = await apiClient.get<Concept[]>(`/admin/topics/${topicId}/concepts`);
       setConcepts(res.data);
     } catch (err) {
       toast.current?.show({ severity: 'error', summary: 'Error', detail: 'Failed to load concepts' });
@@ -451,7 +450,7 @@ const MasterDataPage: React.FC = () => {
             <DataTable value={skills} size="small" stripedRows>
               <Column field="name" header="Name" sortable />
               <Column field="slug" header="Slug" />
-              <Column field="category" header="Category" body={row => <Tag value={row.category} severity="info" size="small" />} />
+              <Column field="category" header="Category" body={row => <Tag value={row.category} severity="info" className="tag-sm"/>} />
               <Column field="description" header="Description" body={row => <span className="text-sm text-gray-500">{row.description?.substring(0, 50)}...</span>} />
               <Column field="displayOrder" header="Order" sortable style={{ width: '80px' }} />
               <Column field="isActive" header="Status" body={statusBody} style={{ width: '100px' }} />

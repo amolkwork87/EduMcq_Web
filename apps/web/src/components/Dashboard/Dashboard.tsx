@@ -1,7 +1,6 @@
 // pages/admin/AdminDashboard.tsx
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Card } from 'primereact/card';
 import { Button } from 'primereact/button';
 import { Tag } from 'primereact/tag';
 import { DataTable } from 'primereact/datatable';
@@ -9,7 +8,6 @@ import { Column } from 'primereact/column';
 import { Skeleton } from 'primereact/skeleton';
 import { Chart } from 'primereact/chart';
 import { ProgressBar } from 'primereact/progressbar';
-import { Avatar } from 'primereact/avatar';
 import { Badge } from 'primereact/badge';
 import '../../styles/AdminDashboard.css';
 
@@ -68,7 +66,7 @@ const AdminDashboard: React.FC = () => {
     pendingReviews: 0,
   });
   const [recentUploads, setRecentUploads] = useState<RecentUpload[]>([]);
-  const [recentUsers, setRecentUsers] = useState<RecentUser[]>([]);
+  const [_recentUsers, setRecentUsers] = useState<RecentUser[]>([]);
   const [activities, setActivities] = useState<ActivityItem[]>([]);
 
   useEffect(() => {
@@ -341,32 +339,7 @@ const AdminDashboard: React.FC = () => {
     );
   };
 
-  const statusFilterTemplate = (options: any) => {
-    return (
-      <div className="flex gap-2">
-        <Button 
-          label="All" 
-          className="p-button-sm p-button-outlined" 
-          onClick={() => options.filterApplyCallback(null)}
-        />
-        <Button 
-          label="Processed" 
-          className="p-button-sm p-button-outlined p-button-success" 
-          onClick={() => options.filterApplyCallback('Processed')}
-        />
-        <Button 
-          label="Processing" 
-          className="p-button-sm p-button-outlined p-button-info" 
-          onClick={() => options.filterApplyCallback('Processing')}
-        />
-        <Button 
-          label="Failed" 
-          className="p-button-sm p-button-outlined p-button-danger" 
-          onClick={() => options.filterApplyCallback('Failed')}
-        />
-      </div>
-    );
-  };
+  
 
   const quickActions = [
     { label: 'Bulk Upload', icon: 'pi pi-upload', path: '/app/admin/bulk-upload', color: '#667eea', desc: 'Import questions via Excel' },

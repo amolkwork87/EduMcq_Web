@@ -5,8 +5,8 @@
 import App from './components/Auth/App.tsx'
 
 import { GoogleOAuthProvider } from '@react-oauth/google';
-import { MsalProvider } from '@azure/msal-react';
-import { PublicClientApplication } from '@azure/msal-browser';
+// import { MsalProvider } from '@azure/msal-react';
+// import { PublicClientApplication } from '@azure/msal-browser';
 //import { msalConfig } from './authConfig'; // create this file
 
 //const msalInstance = new PublicClientApplication(msalConfig);

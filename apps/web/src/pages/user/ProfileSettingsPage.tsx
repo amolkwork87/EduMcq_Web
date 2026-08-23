@@ -31,7 +31,7 @@ const ProfileSettingsPage: React.FC = () => {
   const [selectedBoards, setSelectedBoards] = useState<string[]>([]);
   const [selectedExams, setSelectedExams] = useState<string[]>([]);
   const [classStandard, setClassStandard] = useState<string | null>(null);
-  const [preferredLanguage, setPreferredLanguage] = useState('en');
+  //const [preferredLanguage, setPreferredLanguage] = useState('en');
   const [passwordForm, setPasswordForm] = useState({
     currentPassword: '',
     newPassword: '',

@@ -1,4 +1,4 @@
-import React, { useState, useRef, useCallback, useEffect, useMemo } from 'react';
+import React, { useState, useRef, useCallback, useEffect } from 'react';
 import { Card } from 'primereact/card';
 import { Button } from 'primereact/button';
 import { DataTable } from 'primereact/datatable';
@@ -15,7 +15,7 @@ import { Paginator } from 'primereact/paginator';
 import { Badge } from 'primereact/badge';
 import { Avatar } from 'primereact/avatar';
 import { bulkUploadService, type UploadFormat } from '../../services/bulkUploadService';
-import type { BulkUploadResponse, UploadJobStatus, ParsedQuestionRow } from '../../models/types';
+import type { BulkUploadResponse, ParsedQuestionRow } from '../../models/types';
 import '../../styles/BulkUpload.css';
 
 // Lazy load KaTeX
@@ -23,11 +23,11 @@ const LatexRenderer = React.lazy(() => import('./LatexRenderer'));
 
 type Phase = 'select' | 'parsing' | 'preview' | 'uploading' | 'done';
 
-const STEPS = [
-  { label: 'Upload File' },
-  { label: 'Preview' },
-  { label: 'Done' },
-];
+// const STEPS = [
+//   { label: 'Upload File' },
+//   { label: 'Preview' },
+//   { label: 'Done' },
+// ];
 
 const DIFFICULTY_MAP: Record<number, { label: string; severity: 'success' | 'warning' | 'danger' }> = {
   1: { label: 'Easy', severity: 'success' },
@@ -84,7 +84,7 @@ const BulkUploadPage: React.FC = () => {
   // Progress tracking
   const [parseProgress, setParseProgress] = useState({ current: 0, total: 0, percentage: 0 });
   const [uploadProgress, setUploadProgress] = useState(0);
-  const [jobStatus, setJobStatus] = useState<UploadJobStatus | null>(null);
+  //const [jobStatus, setJobStatus] = useState<UploadJobStatus | null>(null);
   const [uploadResult, setUploadResult] = useState<BulkUploadResponse | null>(null);
   
   // UI state
@@ -244,11 +244,12 @@ const BulkUploadPage: React.FC = () => {
 
       try {
         const result = await bulkUploadService.parseExcelInChunks(
-          file, 
-          format,
-          (processed, total) => {
+          file,
+          (processed:number, total:number) => {
             const percentage = Math.round((processed / total) * 100);
-            setParseProgress({ current: processed, total, percentage });
+            setParseProgress({ current: processed, total, percentage }
+
+            );
           }
         );
 
@@ -409,7 +410,7 @@ const BulkUploadPage: React.FC = () => {
     setParseErrors([]);
     setDuplicateHashes([]);
     setUploadProgress(0);
-    setJobStatus(null);
+    //setJobStatus(null);
     setUploadResult(null);
     setParseProgress({ current: 0, total: 0, percentage: 0 });
     setFirst(0);
@@ -488,8 +489,8 @@ const BulkUploadPage: React.FC = () => {
         {options.map((opt) => {
           const isCorrect = opt.label === row.correctOption;
           const isImageOption = opt.image && opt.image.length > 0;
-          const displayText = isImageOption ? '[Image]' : (opt.text || '');
-          const shortText = displayText.length > 25 ? displayText.substring(0, 25) + '…' : displayText;
+          //const displayText = isImageOption ? '[Image]' : (opt.text || '');
+          //const shortText = displayText.length > 25 ? displayText.substring(0, 25) + '…' : displayText;
           
           return (
             <div key={opt.label} className={`choice-item ${isCorrect ? 'correct' : ''}`}>
@@ -600,7 +601,7 @@ const BulkUploadPage: React.FC = () => {
     setSelectedHistoryItem(item);
     // Show a quick summary toast
     toast.current?.show({
-      severity: item.failureCount === 0 ? 'success' : 'warning',
+      severity: item.failureCount === 0 ? 'success' : 'warn',
       summary: `${item.fileName}`,
       detail: `${item.successCount} added, ${item.failureCount} failed`,
       life: 4000,

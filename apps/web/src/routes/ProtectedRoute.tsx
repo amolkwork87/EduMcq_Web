@@ -11,7 +11,7 @@ interface ProtectedRouteProps {
 
 const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   children,
-  requiredRole,
+  //requiredRole,
   fallback = <DefaultLoadingSpinner />,
 }) => {
   const { user, isAuthenticated, isLoading } = useAuth();

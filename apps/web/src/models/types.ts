@@ -162,6 +162,12 @@ export interface BulkUploadResponse {
   errors: BulkUploadError[];
   message: string;
   status: string;
+  failedQuestions?: Array<{
+    row: number;
+    questionText?: string;
+    error?: string;
+    field?: string;
+  }>;
 }
 
 export interface BulkUploadError {

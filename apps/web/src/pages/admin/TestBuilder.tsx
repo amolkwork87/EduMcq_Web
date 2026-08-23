@@ -16,21 +16,20 @@ import { Column } from 'primereact/column';
 import { ToggleButton } from 'primereact/togglebutton';
 import { Slider } from 'primereact/slider';
 import { Chip } from 'primereact/chip';
-import { Checkbox } from 'primereact/checkbox';
-import { RadioButton } from 'primereact/radiobutton';
+
 import '../../styles/TestBuilder.css';
 
-interface Question {
-  id: string;
-  text: string;
-  options: string[];
-  correctOption: number;
-  difficulty: 1 | 2 | 3;
-  topic: string;
-  exam: string;
-  subject: string;
-  concept: string;
-}
+// interface Question {
+//   id: string;
+//   text: string;
+//   options: string[];
+//   correctOption: number;
+//   difficulty: 1 | 2 | 3;
+//   topic: string;
+//   exam: string;
+//   subject: string;
+//   concept: string;
+// }
 
 interface TestTemplate {
   id: string;
@@ -139,16 +138,16 @@ const SUBJECT_OPTIONS = [
   { label: 'Biology', value: 'Biology' },
 ];
 
-const DIFFICULTY_OPTIONS = [
-  { label: 'Easy', value: 1 },
-  { label: 'Medium', value: 2 },
-  { label: 'Hard', value: 3 },
-];
+// const DIFFICULTY_OPTIONS = [
+//   { label: 'Easy', value: 1 },
+//   { label: 'Medium', value: 2 },
+//   { label: 'Hard', value: 3 },
+// ];
 
 const TestBuilder: React.FC = () => {
   const toast = useRef<Toast>(null);
   const [templates, setTemplates] = useState<TestTemplate[]>(MOCK_TEMPLATES);
-  const [selectedTemplate, setSelectedTemplate] = useState<TestTemplate | null>(null);
+  const [selectedTemplate] = useState<TestTemplate | null>(null); // Removed setter
   const [dialogVisible, setDialogVisible] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [animateIn, setAnimateIn] = useState(false);
@@ -258,7 +257,7 @@ const TestBuilder: React.FC = () => {
       });
     } else {
       const newTemplate: TestTemplate = {
-        id: Date.now().toString(),
+        //id: Date.now().toString(),
         ...formData as TestTemplate,
         createdAt: new Date().toISOString().split('T')[0],
         lastUsed: new Date().toISOString().split('T')[0],
@@ -419,14 +418,7 @@ const TestBuilder: React.FC = () => {
     );
   };
 
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-    });
-  };
+  // Removed unused formatDate function
 
   return (
     <div className={`test-builder ${animateIn ? 'fade-in' : ''}`}>
@@ -646,7 +638,10 @@ const TestBuilder: React.FC = () => {
                     key={topic}
                     label={topic}
                     removable
-                    onRemove={() => handleTopicRemove(topic)}
+                    onRemove={() => {
+                      handleTopicRemove(topic);
+                      return true; // Return true to allow removal
+                    }}
                     className="topic-tag"
                   />
                 ))}

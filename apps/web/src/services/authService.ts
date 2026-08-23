@@ -19,12 +19,10 @@ const USER_KEY = 'user_data';
 
 class AuthService {
   private token: string | null = null;
-  private refreshTokenValue: string | null = null;
   private user: UserDto | null = null;
 
   constructor() {
     this.token = localStorage.getItem(TOKEN_KEY);
-    this.refreshTokenValue = localStorage.getItem(REFRESH_TOKEN_KEY);
     const userStr = localStorage.getItem(USER_KEY);
     if (userStr) {
       try {
@@ -57,7 +55,6 @@ class AuthService {
 
   // Social Login
   async socialLogin(request: SocialLoginRequest): Promise<AuthResponse> {
-    debugger;
     const response = await apiClient.post<AuthResponse>('/auth/social-login', request);
     this.setSession(response.data);
     return response.data;
@@ -95,11 +92,12 @@ class AuthService {
 
   // Refresh Token
   async refreshToken(): Promise<string> {
-    if (!this.refreshToken) {
+    const refreshToken = localStorage.getItem(REFRESH_TOKEN_KEY);
+    if (!refreshToken) {
       throw new Error('No refresh token available');
     }
     const response = await apiClient.post<{ token: string }>('/auth/refresh', {
-      refreshToken: this.refreshToken
+      refreshToken: refreshToken
     });
     this.token = response.data.token;
     localStorage.setItem(TOKEN_KEY, response.data.token);
@@ -129,7 +127,6 @@ class AuthService {
   // Private methods
   private setSession(authResponse: AuthResponse): void {
     this.token = authResponse.accessToken;
-    this.refreshTokenValue = authResponse.refreshToken || null;
     this.user = authResponse.user;
     
     localStorage.setItem(TOKEN_KEY, authResponse.accessToken);
@@ -141,7 +138,6 @@ class AuthService {
 
   private clearSession(): void {
     this.token = null;
-    this.refreshTokenValue = null;
     this.user = null;
     
     localStorage.removeItem(TOKEN_KEY);
