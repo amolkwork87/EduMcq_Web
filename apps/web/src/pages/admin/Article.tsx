@@ -17,6 +17,7 @@ import { FileUpload } from 'primereact/fileupload';
 import { Badge } from 'primereact/badge';
 import { ToggleButton } from 'primereact/togglebutton';
 import '../../styles/ArticleAdmin.css';
+import { Message } from 'primereact/message';
 
 interface Article {
   id: string;
@@ -78,7 +79,10 @@ const STATUS_OPTIONS = [
 
 const ArticleAdmin: React.FC = () => {
   const toast = useRef<Toast>(null);
-  const [articles, setArticles] = useState<Article[]>(MOCK_ARTICLES);
+  const [articles, setArticles] = useState<Article[]>([]);
+  const [totalCount, setTotalCount] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [selectedArticle, setSelectedArticle] = useState<Article | null>(null);
   const [dialogVisible, setDialogVisible] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
@@ -86,6 +90,8 @@ const ArticleAdmin: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [filterStatus, setFilterStatus] = useState<string | null>(null);
   const [filterCategory, setFilterCategory] = useState<string | null>(null);
+  const APP_BASE_URL = 'http://localhost:9000';
+  const token = localStorage.getItem('auth_token');
 
   // Form state
   const [formData, setFormData] = useState<Partial<Article>>({
@@ -101,14 +107,63 @@ const ArticleAdmin: React.FC = () => {
   });
   const [tagInput, setTagInput] = useState('');
 
+  const loadArticles = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const params = new URLSearchParams();
+      if (searchQuery) params.set('search', searchQuery);
+      if (filterStatus) params.set('status', filterStatus.toLowerCase());
+      if (filterCategory) params.set('category', filterCategory);
+      params.set('pageSize', '50');
+
+      const res = await fetch(APP_BASE_URL + `/api/articles/admin?${params.toString()}`, {
+        headers: { Authorization: `Bearer ${token}` },
+
+      });
+      if (!res.ok) throw new Error('Failed to load articles');
+
+      const data = await res.json();
+      // map backend fields → frontend shape if needed
+      setArticles(
+        data.items.map((a: any) => ({
+          id: a.id,
+          title: a.title,
+          content: a.content,
+          excerpt: a.excerpt,
+          author: a.authorName,
+          publishDate: a.publishedAt?.split('T')[0] ?? a.createdAt?.split('T')[0],
+          category: a.category,
+          tags: a.tags ?? [],
+          readTime: a.readTimeMinutes,
+          imageUrl: a.coverImageUrl,
+          featured: a.isFeatured,
+          views: a.viewCount,
+          likes: a.likeCount,
+          status: a.status.charAt(0).toUpperCase() + a.status.slice(1), // Published / Draft
+        }))
+      );
+      setTotalCount(data.totalCount);
+    } catch (err: any) {
+      setError(err.message);
+      setArticles([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadArticles();
+  }, [searchQuery, filterStatus, filterCategory]);
+
   useEffect(() => {
     setAnimateIn(true);
   }, []);
 
   const filteredArticles = articles.filter(article => {
     const matchSearch = article.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                        article.content.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                        article.tags.some(tag => tag.toLowerCase().includes(searchQuery.toLowerCase()));
+      article.content.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      article.tags.some(tag => tag.toLowerCase().includes(searchQuery.toLowerCase()));
     const matchStatus = !filterStatus || article.status === filterStatus;
     const matchCategory = !filterCategory || article.category === filterCategory;
     return matchSearch && matchStatus && matchCategory;
@@ -136,7 +191,7 @@ const ArticleAdmin: React.FC = () => {
     setDialogVisible(true);
   };
 
-  const saveArticle = () => {
+  const saveArticle = async () => {
     if (!formData.title || !formData.content || !formData.excerpt) {
       toast.current?.show({
         severity: 'error',
@@ -147,43 +202,55 @@ const ArticleAdmin: React.FC = () => {
       return;
     }
 
-    if (isEditing && selectedArticle) {
-      // Update existing article
-      setArticles(prev => prev.map(a => 
-        a.id === selectedArticle.id 
-          ? { 
-              ...a, 
-              ...formData as Article,
-              publishDate: a.publishDate, // Keep original publish date
-            }
-          : a
-      ));
+    const payload = {
+      title: formData.title,
+      excerpt: formData.excerpt,
+      content: formData.content,
+      authorName: formData.author || 'Admin',
+      category: formData.category,
+      tags: formData.tags,
+      coverImageUrl: formData.imageUrl,
+      readTimeMinutes: formData.readTime || 5,
+      isFeatured: formData.featured || false,
+      status: (formData.status || 'Draft').toLowerCase(),
+    };
+
+    try {
+      const url = isEditing ? `/api/articles/${selectedArticle!.id}` : '/api/articles';
+      const method = isEditing ? 'PUT' : 'POST';
+
+      const res = await fetch(APP_BASE_URL + url, {
+        method,
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify(payload),
+      });
+
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.message || 'Save failed');
+      }
+
       toast.current?.show({
         severity: 'success',
-        summary: 'Updated',
-        detail: 'Article updated successfully',
+        summary: isEditing ? 'Updated' : 'Created',
+        detail: `Article ${isEditing ? 'updated' : 'created'} successfully`,
         life: 3000,
       });
-    } else {
-      // Create new article
-      const newArticle: Article = {
-        id: Date.now().toString(),
-        ...formData as Article,
-        publishDate: new Date().toISOString().split('T')[0],
-        views: 0,
-        likes: 0,
-        author: formData.author || 'Admin',
-      };
-      setArticles(prev => [newArticle, ...prev]);
+
+      setDialogVisible(false);
+      loadArticles();
+    } catch (err: any) {
       toast.current?.show({
-        severity: 'success',
-        summary: 'Created',
-        detail: 'Article created successfully',
-        life: 3000,
+        severity: 'error',
+        summary: 'Error',
+        detail: err.message,
+        life: 4000,
       });
     }
-
-    setDialogVisible(false);
   };
 
   const deleteArticle = (article: Article) => {
@@ -191,14 +258,29 @@ const ArticleAdmin: React.FC = () => {
       message: `Are you sure you want to delete "${article.title}"?`,
       header: 'Delete Article',
       icon: 'pi pi-exclamation-triangle',
-      accept: () => {
-        setArticles(prev => prev.filter(a => a.id !== article.id));
-        toast.current?.show({
-          severity: 'success',
-          summary: 'Deleted',
-          detail: 'Article deleted successfully',
-          life: 3000,
-        });
+      accept: async () => {
+        try {
+          const res = await fetch(APP_BASE_URL + `/api/articles/${article.id}`, {
+            method: 'DELETE',
+            headers: { Authorization: `Bearer ${token}` },
+
+          });
+          if (!res.ok) throw new Error('Delete failed');
+          toast.current?.show({
+            severity: 'success',
+            summary: 'Deleted',
+            detail: 'Article deleted successfully',
+            life: 3000,
+          });
+          loadArticles();
+        } catch (err: any) {
+          toast.current?.show({
+            severity: 'error',
+            summary: 'Error',
+            detail: err.message,
+            life: 4000,
+          });
+        }
       },
     });
   };
@@ -223,19 +305,26 @@ const ArticleAdmin: React.FC = () => {
     }));
   };
 
-  const toggleFeatured = (articleId: string) => {
-    setArticles(prev => prev.map(a => 
-      a.id === articleId 
-        ? { ...a, featured: !a.featured }
-        : a
-    ));
-    // Ensure only one featured article
-    if (!articles.find(a => a.id === articleId)?.featured) {
-      setArticles(prev => prev.map(a => 
-        a.id !== articleId ? { ...a, featured: false } : a
-      ));
+  const toggleFeatured = async (articleId: string) => {
+    try {
+      const res = await fetch(APP_BASE_URL + `/api/articles/${articleId}/featured`, {
+        method: 'PATCH',
+        headers: { Authorization: `Bearer ${token}` },
+
+      });
+      if (!res.ok) throw new Error('Failed to update featured');
+      loadArticles();
+    } catch (err: any) {
+      toast.current?.show({
+        severity: 'error',
+        summary: 'Error',
+        detail: err.message,
+        life: 3000,
+      });
     }
   };
+
+
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
@@ -255,8 +344,8 @@ const ArticleAdmin: React.FC = () => {
     };
     const status = statusMap[row.status as keyof typeof statusMap] || statusMap['Draft'];
     return (
-      <Tag 
-        value={row.status} 
+      <Tag
+        value={row.status}
         severity={status.severity as any}
         icon={status.icon}
         className="status-tag"
@@ -324,8 +413,8 @@ const ArticleAdmin: React.FC = () => {
           </div>
         </div>
         <div className="header-actions">
-          <Badge 
-            value={`${articles.filter(a => a.status === 'Published').length} published`} 
+          <Badge
+            value={`${articles.filter(a => a.status === 'Published').length} published`}
             severity="info"
             className="status-badge"
           />
@@ -426,15 +515,38 @@ const ArticleAdmin: React.FC = () => {
           paginator
           rows={10}
           rowsPerPageOptions={[5, 10, 25, 50]}
+          emptyMessage={
+            loading ? (
+              'Loading...'
+            ) : error ? (
+              <div className="p-3">
+                <Message severity="warn" text={error} />
+                <Button
+                  label="Retry"
+                  icon="pi pi-refresh"
+                  className="mt-2"
+                  size="small"
+                  onClick={loadArticles}
+                />
+              </div>
+            ) : (
+              <div className="text-center p-4">
+                <i className="pi pi-file" style={{ fontSize: '2rem', opacity: 0.4 }} />
+                <p className="mt-2 mb-0">
+                  No articles yet. Click <strong>Write Article</strong> to create the first one.
+                </p>
+              </div>
+            )
+          }
         >
-          <Column 
-            header="#" 
+          <Column
+            header="#"
             body={(_, options) => options.rowIndex + 1}
             style={{ width: '50px' }}
           />
-          <Column 
-            field="title" 
-            header="Title" 
+          <Column
+            field="title"
+            header="Title"
             style={{ minWidth: '200px' }}
             body={(row) => (
               <div className="title-cell">
@@ -443,42 +555,42 @@ const ArticleAdmin: React.FC = () => {
               </div>
             )}
           />
-          <Column 
-            field="category" 
-            header="Category" 
+          <Column
+            field="category"
+            header="Category"
             style={{ width: '120px' }}
             body={(row) => (
               <Tag value={row.category} className="category-tag" />
             )}
           />
-          <Column 
-            header="Status" 
-            body={statusBody} 
-            style={{ width: '120px' }} 
+          <Column
+            header="Status"
+            body={statusBody}
+            style={{ width: '120px' }}
           />
-          <Column 
-            field="views" 
-            header="Views" 
+          <Column
+            field="views"
+            header="Views"
             style={{ width: '80px' }}
             body={(row) => (
               <span className="views-count">{row.views.toLocaleString()}</span>
             )}
           />
-          <Column 
-            header="Featured" 
-            body={featuredBody} 
-            style={{ width: '120px' }} 
+          <Column
+            header="Featured"
+            body={featuredBody}
+            style={{ width: '120px' }}
           />
-          <Column 
-            field="publishDate" 
-            header="Date" 
+          <Column
+            field="publishDate"
+            header="Date"
             style={{ width: '110px' }}
             body={(row) => formatDate(row.publishDate)}
           />
-          <Column 
-            header="Actions" 
-            body={actionsBody} 
-            style={{ width: '100px' }} 
+          <Column
+            header="Actions"
+            body={actionsBody}
+            style={{ width: '100px' }}
           />
         </DataTable>
       </Card>
