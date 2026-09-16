@@ -1,5 +1,6 @@
 // components/auth/types.ts
-export type AuthView = 'phone' | 'email' | 'signup' | 'forgot' | 'forgot-success';
+export type AuthView = 'phone' | 'email' | 'signup' | 'forgot' | 'forgot-success'| 'complete-registration'
+  | 'email-otp';
 
 export interface SignupFormData {
   firstName: string;

@@ -1,5 +1,5 @@
 // pages/user/ProfileSettingsPage.tsx
-import React, { useState, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { TabView, TabPanel } from 'primereact/tabview';
 import { Card } from 'primereact/card';
 import { InputText } from 'primereact/inputtext';
@@ -11,33 +11,49 @@ import { MultiSelect } from 'primereact/multiselect';
 import { Accordion, AccordionTab } from 'primereact/accordion';
 import { Message } from 'primereact/message';
 import { Toast } from 'primereact/toast';
+import { Skeleton } from 'primereact/skeleton';
 import { useAuth } from '../../context/AuthContext';
+import { apiClient } from '../../services/apiClient';
+
+interface ProfileForm {
+  name: string;
+  email: string;
+  phone: string;
+  schoolName: string;
+  classStandard: string | null;
+  targetExamId: string | null;
+  learningGoal: string;
+  boards: string[];
+  exams: string[];
+}
 
 const ProfileSettingsPage: React.FC = () => {
-  const { user, changePassword, isLoading } = useAuth();
+  const { user, changePassword, isLoading: authLoading, refreshUser } = useAuth();
   const toast = useRef<Toast>(null);
 
-  // ---------- Profile state ----------
-  const [profile, setProfile] = useState({
-    firstName: user?.firstName || '',
-    lastName: user?.lastName || '',
-    email: user?.email || '',
-    phone: user?.phone || '',
-    schoolName: user?.schoolName || '',
+  const [pageLoading, setPageLoading] = useState(true);
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [savingPrefs, setSavingPrefs] = useState(false);
+
+  const [profile, setProfile] = useState<ProfileForm>({
+    name: '',
+    email: '',
+    phone: '',
+    schoolName: '',
+    classStandard: null,
+    targetExamId: null,
     learningGoal: '',
+    boards: [],
+    exams: [],
   });
 
-  // ---------- Curriculum state ----------
-  const [selectedBoards, setSelectedBoards] = useState<string[]>([]);
-  const [selectedExams, setSelectedExams] = useState<string[]>([]);
-  const [classStandard, setClassStandard] = useState<string | null>(null);
-  //const [preferredLanguage, setPreferredLanguage] = useState('en');
   const [passwordForm, setPasswordForm] = useState({
     currentPassword: '',
     newPassword: '',
     confirmPassword: '',
   });
 
+  // ---------- Options ----------
   const boardOptions = [
     { label: 'CBSE', value: 'CBSE' },
     { label: 'ICSE', value: 'ICSE' },
@@ -55,7 +71,7 @@ const ProfileSettingsPage: React.FC = () => {
   ];
 
   const classOptions = [
-     { label: 'Class 1', value: '1' },
+    { label: 'Class 1', value: '1' },
     { label: 'Class 2', value: '2' },
     { label: 'Class 3', value: '3' },
     { label: 'Class 4', value: '4' },
@@ -70,9 +86,7 @@ const ProfileSettingsPage: React.FC = () => {
     { label: 'Dropper / Repeater', value: 'dropper' },
   ];
 
-  
-
-  // ---------- FAQ data ----------
+  // ---------- FAQ ----------
   const faqs = [
     {
       question: 'How do I reset my password?',
@@ -101,47 +115,164 @@ const ProfileSettingsPage: React.FC = () => {
     },
   ];
 
-  // ---------- Handlers ----------
-  const handleProfileSave = () => {
-    // TODO: call API PUT /users/me
-    toast.current?.show({
-      severity: 'success',
-      summary: 'Profile Updated',
-      detail: 'Your profile has been saved successfully',
-      life: 3000,
-    });
+  // ---------- Load data ----------
+  useEffect(() => {
+    const load = async () => {
+      setPageLoading(true);
+      try {
+        const { data } = await apiClient.get<ProfileForm>('/users/me');
+
+        setProfile({
+          name: data.name ?? '',
+          email: data.email ?? '',
+          phone: data.phone ?? '',
+          schoolName: data.schoolName ?? '',
+          classStandard: data.classStandard ?? null,
+          targetExamId: data.targetExamId ??  null,
+          learningGoal:  data.learningGoal ?? '',
+          boards:  data.boards ?? [],
+          exams:  data.exams ?? [],
+        });
+      } catch {
+        // Fallback to AuthContext
+        if (user) {
+          setProfile((prev) => ({
+            ...prev,
+            name: user.name || '',
+            email: user.email || '',
+            phone: user.phone || '',
+            schoolName: user.schoolName || '',
+          }));
+        }
+        toast.current?.show({
+          severity: 'warn',
+          summary: 'Could not refresh profile',
+          detail: 'Showing cached data. Some fields may be outdated.',
+          life: 4000,
+        });
+      } finally {
+        setPageLoading(false);
+      }
+    };
+
+    load();
+  }, []);
+
+  // ---------- Save Profile (name, phone, school, class, exam, preferences) ----------
+  const handleProfileSave = async () => {
+    setSavingProfile(true);
+    try {
+      await apiClient.put('/users/me', {
+        name: profile.name,
+        phone: profile.phone,
+        schoolName: profile.schoolName,
+        classStandard: profile.classStandard,
+        targetExamId: profile.targetExamId,
+        preferences: {
+          boards: profile.boards,
+          exams: profile.exams,
+          learning_goal: profile.learningGoal,
+        },
+      });
+
+      if (refreshUser) await refreshUser();
+
+      toast.current?.show({
+        severity: 'success',
+        summary: 'Profile Updated',
+        detail: 'Your profile has been saved successfully',
+        life: 3000,
+      });
+    } catch (err: any) {
+      toast.current?.show({
+        severity: 'error',
+        summary: 'Save failed',
+        detail: err?.response?.data?.message || 'Unable to update profile',
+        life: 4000,
+      });
+    } finally {
+      setSavingProfile(false);
+    }
   };
 
-  const handlePreferencesSave = () => {
-    // TODO: call API PUT /users/preferences
-    toast.current?.show({
-      severity: 'success',
-      summary: 'Preferences Saved',
-      detail: 'Your learning preferences have been updated',
-      life: 3000,
-    });
+  // ---------- Save Preferences only ----------
+  const handlePreferencesSave = async () => {
+    setSavingPrefs(true);
+    try {
+      await apiClient.put('/users/me', {
+        classStandard: profile.classStandard,
+        targetExamId: profile.targetExamId,
+        preferences: {
+          boards: profile.boards,
+          exams: profile.exams,
+          learning_goal: profile.learningGoal,
+        },
+      });
+
+      toast.current?.show({
+        severity: 'success',
+        summary: 'Preferences Saved',
+        detail: 'Your learning preferences have been updated',
+        life: 3000,
+      });
+    } catch (err: any) {
+      toast.current?.show({
+        severity: 'error',
+        summary: 'Save failed',
+        detail: err?.response?.data?.message || 'Unable to update preferences',
+        life: 4000,
+      });
+    } finally {
+      setSavingPrefs(false);
+    }
   };
 
+  // ---------- Password ----------
   const handlePasswordChange = async () => {
     if (!passwordForm.currentPassword || !passwordForm.newPassword || !passwordForm.confirmPassword) {
-      toast.current?.show({ severity: 'warn', summary: 'Missing details', detail: 'Enter your current password and both new password fields', life: 3000 });
+      toast.current?.show({
+        severity: 'warn',
+        summary: 'Missing details',
+        detail: 'Enter your current password and both new password fields',
+        life: 3000,
+      });
       return;
     }
     if (passwordForm.newPassword.length < 8) {
-      toast.current?.show({ severity: 'warn', summary: 'Password too short', detail: 'Your new password must be at least 8 characters', life: 3000 });
+      toast.current?.show({
+        severity: 'warn',
+        summary: 'Password too short',
+        detail: 'Your new password must be at least 8 characters',
+        life: 3000,
+      });
       return;
     }
     if (passwordForm.newPassword !== passwordForm.confirmPassword) {
-      toast.current?.show({ severity: 'warn', summary: 'Passwords do not match', detail: 'Check the new password fields and try again', life: 3000 });
+      toast.current?.show({
+        severity: 'warn',
+        summary: 'Passwords do not match',
+        detail: 'Check the new password fields and try again',
+        life: 3000,
+      });
       return;
     }
 
     try {
       await changePassword(passwordForm);
       setPasswordForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
-      toast.current?.show({ severity: 'success', summary: 'Password Updated', detail: 'Your password has been changed successfully', life: 3000 });
+      toast.current?.show({
+        severity: 'success',
+        summary: 'Password Updated',
+        detail: 'Your password has been changed successfully',
+        life: 3000,
+      });
     } catch (err) {
-      toast.current?.show({ severity: 'error', summary: 'Password update failed', detail: err instanceof Error ? err.message : 'Unable to change your password', life: 4000 });
+      toast.current?.show({
+        severity: 'error',
+        summary: 'Password update failed',
+        detail: err instanceof Error ? err.message : 'Unable to change your password',
+        life: 4000,
+      });
     }
   };
 
@@ -154,31 +285,46 @@ const ProfileSettingsPage: React.FC = () => {
     });
   };
 
+  // ---------- Render ----------
+  if (pageLoading) {
+    return (
+      <div className="p-4 max-w-4xl mx-auto">
+        <Skeleton height="2rem" className="mb-3" />
+        <Skeleton height="400px" />
+      </div>
+    );
+  }
+
+  const avatarLabel = profile.name
+    ? profile.name
+        .split(' ')
+        .map((n) => n[0])
+        .join('')
+        .substring(0, 2)
+        .toUpperCase()
+    : 'U';
+
   return (
     <div className="p-4 max-w-4xl mx-auto">
       <Toast ref={toast} />
 
-<p className="text-color-secondary mt-1">
-          Manage your account, learning preferences and get help
-        </p>
-      
+      <p className="text-color-secondary mt-1 mb-4">
+        Manage your account, learning preferences and get help
+      </p>
 
       <TabView>
-        {/* ==================== TAB 1: PROFILE ==================== */}
+        {/* ==================== PROFILE ==================== */}
         <TabPanel header="Profile" leftIcon="pi pi-user mr-2">
           <Card className="shadow-1">
-            {/* Avatar section */}
             <div className="flex align-items-center gap-4 mb-4">
               <Avatar
-                label={`${profile.firstName?.[0] || 'U'}${profile.lastName?.[0] || ''}`}
+                label={avatarLabel}
                 size="xlarge"
                 shape="circle"
                 className="bg-primary text-white"
               />
               <div>
-                <h3 className="m-0 mb-1">
-                  {profile.firstName} {profile.lastName}
-                </h3>
+                <h3 className="m-0 mb-1">{profile.name || 'Your Name'}</h3>
                 <p className="text-color-secondary m-0 text-sm">{profile.email}</p>
                 <Button
                   label="Change Avatar"
@@ -190,44 +336,20 @@ const ProfileSettingsPage: React.FC = () => {
             </div>
 
             <div className="field mt-4">
-              <label htmlFor="username">Username</label>
-              <InputText id="username" value={user?.username || `${profile.firstName} ${profile.lastName}`.trim()} disabled className="w-full" />
-              <small className="text-color-secondary">Your username is based on your account identity and cannot be changed here</small>
+              <label htmlFor="name">Full Name</label>
+              <InputText
+                id="name"
+                value={profile.name}
+                onChange={(e) => setProfile((p) => ({ ...p, name: e.target.value }))}
+                className="w-full"
+                placeholder="Your full name"
+              />
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div className="field">
-                <label htmlFor="firstName">First Name</label>
-                <InputText
-                  id="firstName"
-                  value={profile.firstName}
-                  onChange={(e) =>
-                    setProfile((p) => ({ ...p, firstName: e.target.value }))
-                  }
-                  className="w-full"
-                />
-              </div>
-
-              <div className="field">
-                <label htmlFor="lastName">Last Name</label>
-                <InputText
-                  id="lastName"
-                  value={profile.lastName}
-                  onChange={(e) =>
-                    setProfile((p) => ({ ...p, lastName: e.target.value }))
-                  }
-                  className="w-full"
-                />
-              </div>
-
-              <div className="field">
                 <label htmlFor="email">Email</label>
-                <InputText
-                  id="email"
-                  value={profile.email}
-                  disabled
-                  className="w-full"
-                />
+                <InputText id="email" value={profile.email} disabled className="w-full" />
                 <small className="text-color-secondary">Email cannot be changed</small>
               </div>
 
@@ -236,9 +358,7 @@ const ProfileSettingsPage: React.FC = () => {
                 <InputText
                   id="phone"
                   value={profile.phone}
-                  onChange={(e) =>
-                    setProfile((p) => ({ ...p, phone: e.target.value }))
-                  }
+                  onChange={(e) => setProfile((p) => ({ ...p, phone: e.target.value }))}
                   className="w-full"
                   placeholder="+91 98765 43210"
                 />
@@ -249,9 +369,7 @@ const ProfileSettingsPage: React.FC = () => {
                 <InputText
                   id="school"
                   value={profile.schoolName}
-                  onChange={(e) =>
-                    setProfile((p) => ({ ...p, schoolName: e.target.value }))
-                  }
+                  onChange={(e) => setProfile((p) => ({ ...p, schoolName: e.target.value }))}
                   className="w-full"
                   placeholder="Your school or college"
                 />
@@ -262,9 +380,7 @@ const ProfileSettingsPage: React.FC = () => {
                 <InputText
                   id="goal"
                   value={profile.learningGoal}
-                  onChange={(e) =>
-                    setProfile((p) => ({ ...p, learningGoal: e.target.value }))
-                  }
+                  onChange={(e) => setProfile((p) => ({ ...p, learningGoal: e.target.value }))}
                   className="w-full"
                   placeholder="e.g. Crack JEE Main 2027 with 99 percentile"
                 />
@@ -276,38 +392,76 @@ const ProfileSettingsPage: React.FC = () => {
                 label="Save Profile"
                 icon="pi pi-check"
                 onClick={handleProfileSave}
+                loading={savingProfile}
               />
             </div>
           </Card>
         </TabPanel>
 
+        {/* ==================== SECURITY ==================== */}
         <TabPanel header="Security" leftIcon="pi pi-lock mr-2">
           <Card className="shadow-1">
             <h3 className="mt-0 mb-1">Change Password</h3>
-            <p className="text-color-secondary mt-0 mb-4">Use a strong password you do not reuse elsewhere.</p>
+            <p className="text-color-secondary mt-0 mb-4">
+              Use a strong password you do not reuse elsewhere.
+            </p>
 
             <div className="flex flex-column gap-3">
               <div className="field">
                 <label htmlFor="currentPassword">Current Password</label>
-                <Password id="currentPassword" value={passwordForm.currentPassword} onChange={(e) => setPasswordForm((p) => ({ ...p, currentPassword: e.target.value }))} feedback={false} toggleMask className="w-full" inputClassName="w-full" />
+                <Password
+                  id="currentPassword"
+                  value={passwordForm.currentPassword}
+                  onChange={(e) =>
+                    setPasswordForm((p) => ({ ...p, currentPassword: e.target.value }))
+                  }
+                  feedback={false}
+                  toggleMask
+                  className="w-full"
+                  inputClassName="w-full"
+                />
               </div>
               <div className="field">
                 <label htmlFor="newPassword">New Password</label>
-                <Password id="newPassword" value={passwordForm.newPassword} onChange={(e) => setPasswordForm((p) => ({ ...p, newPassword: e.target.value }))} toggleMask className="w-full" inputClassName="w-full" />
+                <Password
+                  id="newPassword"
+                  value={passwordForm.newPassword}
+                  onChange={(e) =>
+                    setPasswordForm((p) => ({ ...p, newPassword: e.target.value }))
+                  }
+                  toggleMask
+                  className="w-full"
+                  inputClassName="w-full"
+                />
               </div>
               <div className="field">
                 <label htmlFor="confirmPassword">Confirm New Password</label>
-                <Password id="confirmPassword" value={passwordForm.confirmPassword} onChange={(e) => setPasswordForm((p) => ({ ...p, confirmPassword: e.target.value }))} feedback={false} toggleMask className="w-full" inputClassName="w-full" />
+                <Password
+                  id="confirmPassword"
+                  value={passwordForm.confirmPassword}
+                  onChange={(e) =>
+                    setPasswordForm((p) => ({ ...p, confirmPassword: e.target.value }))
+                  }
+                  feedback={false}
+                  toggleMask
+                  className="w-full"
+                  inputClassName="w-full"
+                />
               </div>
             </div>
 
             <div className="flex justify-content-end mt-4">
-              <Button label="Change Password" icon="pi pi-lock" onClick={handlePasswordChange} loading={isLoading} />
+              <Button
+                label="Change Password"
+                icon="pi pi-lock"
+                onClick={handlePasswordChange}
+                loading={authLoading}
+              />
             </div>
           </Card>
         </TabPanel>
 
-        {/* ==================== TAB 2: CURRICULUM / PREFERENCES ==================== */}
+        {/* ==================== LEARNING PREFERENCES ==================== */}
         <TabPanel header="Learning Preferences" leftIcon="pi pi-book mr-2">
           <Card className="shadow-1">
             <p className="text-color-secondary mb-4">
@@ -317,9 +471,9 @@ const ProfileSettingsPage: React.FC = () => {
             <div className="field mb-4">
               <label className="block mb-2 font-medium">Class / Level</label>
               <Dropdown
-                value={classStandard}
+                value={profile.classStandard}
                 options={classOptions}
-                onChange={(e) => setClassStandard(e.value)}
+                onChange={(e) => setProfile((p) => ({ ...p, classStandard: e.value }))}
                 placeholder="Select your class"
                 className="w-full"
               />
@@ -328,9 +482,9 @@ const ProfileSettingsPage: React.FC = () => {
             <div className="field mb-4">
               <label className="block mb-2 font-medium">Board / Curriculum</label>
               <MultiSelect
-                value={selectedBoards}
+                value={profile.boards}
                 options={boardOptions}
-                onChange={(e) => setSelectedBoards(e.value)}
+                onChange={(e) => setProfile((p) => ({ ...p, boards: e.value }))}
                 placeholder="Select one or more boards"
                 className="w-full"
                 display="chip"
@@ -340,32 +494,30 @@ const ProfileSettingsPage: React.FC = () => {
             <div className="field mb-4">
               <label className="block mb-2 font-medium">Target Exams</label>
               <MultiSelect
-                value={selectedExams}
+                value={profile.exams}
                 options={examOptions}
-                onChange={(e) => setSelectedExams(e.value)}
+                onChange={(e) => setProfile((p) => ({ ...p, exams: e.value }))}
                 placeholder="Select exams you are preparing for"
                 className="w-full"
                 display="chip"
               />
             </div>
 
-            
-
             <div className="flex justify-content-end mt-4">
               <Button
                 label="Save Preferences"
                 icon="pi pi-check"
                 onClick={handlePreferencesSave}
+                loading={savingPrefs}
               />
             </div>
           </Card>
         </TabPanel>
 
-        {/* ==================== TAB 3: HELP & FAQ ==================== */}
+        {/* ==================== HELP & FAQ ==================== */}
         <TabPanel header="Help & FAQ" leftIcon="pi pi-question-circle mr-2">
           <Card className="shadow-1 mb-4">
             <h3 className="mt-0 mb-3">Frequently Asked Questions</h3>
-
             <Accordion multiple>
               {faqs.map((faq, index) => (
                 <AccordionTab key={index} header={faq.question}>
@@ -386,15 +538,9 @@ const ProfileSettingsPage: React.FC = () => {
                 label="Email Support"
                 icon="pi pi-envelope"
                 outlined
-                onClick={() =>
-                  (window.location.href = 'mailto:support@edumcq.com')
-                }
+                onClick={() => (window.location.href = 'mailto:support@edumcq.com')}
               />
-              <Button
-                label="Contact Form"
-                icon="pi pi-send"
-                onClick={handleContactSupport}
-              />
+              <Button label="Contact Form" icon="pi pi-send" onClick={handleContactSupport} />
             </div>
 
             <Message

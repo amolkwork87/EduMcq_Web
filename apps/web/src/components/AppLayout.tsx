@@ -25,9 +25,9 @@ const navItems: NavItem[] = [
   // ── User-only ──
   { label: 'Dashboard', icon: 'pi pi-home', path: '/app/dashboard', adminOnly: false },
   { label: 'Mock Tests', icon: 'pi pi-file', path: '/app/mock-tests',adminOnly: false  },
-  { label: 'Quiz Library', icon: 'pi pi-book', path: '/app/quizzes', adminOnly: false },
+  // { label: 'Quiz Library', icon: 'pi pi-book', path: '/app/quizzes', adminOnly: false },
   { label: 'My Progress', icon: 'pi pi-chart-line', path: '/app/progress', adminOnly: false },  
-  { label: 'Bookmarks', icon: 'pi pi-bookmark', path: '/app/bookmarks',adminOnly: false  },
+  // { label: 'Bookmarks', icon: 'pi pi-bookmark', path: '/app/bookmarks',adminOnly: false  },
   { label: 'Leaderboard', icon: 'pi pi-star', path: '/app/leaderboard',adminOnly: false  },
   { label: 'Subscription', icon: 'pi pi-credit-card', path: '/app/subscription',adminOnly: false  },
   { label: 'Profile & Settings', icon: 'pi pi-user', path: '/app/profile' },
@@ -47,7 +47,7 @@ const navItems: NavItem[] = [
   { label: 'Master Data', icon: 'pi pi-shield', path: '/app/admin/master-data', adminOnly: true },
   { label: 'Articles', icon: 'pi pi-book', path: '/app/admin/article', adminOnly: true },
   
-  { label: 'Settings', icon: 'pi pi-cog', path: '/app/admin/settings', adminOnly: true },
+  // { label: 'Settings', icon: 'pi pi-cog', path: '/app/admin/settings', adminOnly: true },
 ];
 
 export default function AppLayout() 
@@ -91,7 +91,6 @@ export default function AppLayout()
 
   function NavLinks()
   {
-    console.log('📋 NavLinks rendering...');
     const userItems = filteredNavItems.filter((item) => !item.adminOnly);
     const adminItems = filteredNavItems.filter((item) => item.adminOnly); 
     return (
