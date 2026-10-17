@@ -6,6 +6,7 @@ import { Tag } from 'primereact/tag';
 import { Badge } from 'primereact/badge';
 import { Chart } from 'primereact/chart';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
 import '../../styles/UserDashboard.css';
 
 interface ActivityItem {
@@ -29,6 +30,7 @@ interface Recommendation {
 
 const UserDashboard: React.FC = () => {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [animateIn, setAnimateIn] = useState(false);
 
   useEffect(() => {
@@ -67,11 +69,8 @@ const UserDashboard: React.FC = () => {
     },
   ];
 
-  // ========== MOCK DATA ==========
-  const user = {
-    name: 'Priya Sharma',
-    email: 'priya.sharma@email.com',
-    avatar: 'P',
+  // Dashboard progress values will be replaced when progress APIs are available.
+  const dashboardProgress = {
     level: 24,
     xp: 2450,
     nextLevelXp: 3000,
@@ -293,10 +292,6 @@ const UserDashboard: React.FC = () => {
     return map[priority as keyof typeof map] || '';
   };
 
-  const formatDate = (dateString: string) => {
-    return dateString;
-  };
-
   return (
     <div className={`user-dashboard ${animateIn ? 'fade-in' : ''}`}>
       {/* ========== HEADER ========== */}
@@ -307,8 +302,8 @@ const UserDashboard: React.FC = () => {
               <i className="pi pi-sun" />
             </div>
             <div>
-              <h1 className="greeting-title">Welcome back, {user.name}! 👋</h1>
-              <p className="greeting-subtitle">Here's your learning snapshot for today</p>
+              <h1 className="greeting-title">Welcome back, {user?.name || user?.username || 'Student'}! 👋</h1>
+              <p className="greeting-subtitle">{user?.email || 'No email address available'} · Here's your learning snapshot for today</p>
             </div>
           </div>
         </div>
@@ -318,14 +313,14 @@ const UserDashboard: React.FC = () => {
               <i className="pi pi-star-fill" />
             </div>
             <div className="xp-content">
-              <span className="xp-label">Level {user.level}</span>
+              <span className="xp-label">Level {dashboardProgress.level}</span>
               <div className="xp-bar-wrapper">
                 <ProgressBar 
-                  value={(user.xp / user.nextLevelXp) * 100} 
+                  value={(dashboardProgress.xp / dashboardProgress.nextLevelXp) * 100} 
                   showValue={false} 
                   className="xp-bar"
                 />
-                <span className="xp-text">{user.xp} / {user.nextLevelXp} XP</span>
+                <span className="xp-text">{dashboardProgress.xp} / {dashboardProgress.nextLevelXp} XP</span>
               </div>
             </div>
           </div>
@@ -441,7 +436,7 @@ const UserDashboard: React.FC = () => {
             <div className="streak-content">
               <div className="streak-icon">
                 <i className="pi pi-fire" />
-                <span className="streak-days">{user.streak}</span>
+                <span className="streak-days">{dashboardProgress.streak}</span>
               </div>
               <div className="streak-text">
                 <h4 className="streak-title">Learning Streak</h4>
